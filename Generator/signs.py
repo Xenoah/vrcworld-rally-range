@@ -7,7 +7,7 @@ NAVY, WHITE, ORG, BRASS, MINT, PAPER = '#12303b', '#f5f3ea', '#ea622c', '#e4b15d
 def mincho(n): return ImageFont.truetype(f'{FD}/ShipporiMincho-SemiBold.ttf', n)
 def sans(n, w=500): f = ImageFont.truetype(f'{FD}/NotoSansJP.ttf', n); f.set_variation_by_axes([w]); return f
 ST = np.loadtxt(DATA / 'Stations.csv', delimiter=',', skiprows=1)
-NAMES = ['鏡湖ベースキャンプ', '木漏れ日の湖畔', '水音の森', '虹の木橋', '裏見の滝', '灌木の肩', '黒岩の門', '雲切れの稜', '風の草原', '振り返りの丘', '石積みの小径', '雲上の島', '白雲デッキ', '風除けの壁', '青い細流', '氷の門', '氷河の書庫', '洞口', '三脚の雪原', '暗室の小屋', '星見峠', 'アンテナを望む尾根', '無音の岩陰', '中継柱', '雷鳥無線局', '長い影の斜面', '湖の見える窓', '隠れの肩', '八千の鞍部', '二本の旗', '雪庇の脇道', '最後の岩陰', '鏡岳山頂']
+NAMES = ['鏡湖サービスパーク', '木漏れ日の湖畔', '水音の森', '虹の木橋', '裏見の滝', '灌木の肩', '黒岩の門', '雲切れの稜', '風の草原', '振り返りの丘', '石積みの小径', '雲上の島', '白雲デッキ', '風除けの壁', '青い細流', '氷の門', '氷河の書庫', '洞口', '三脚の雪原', '暗室の小屋', '星見峠', 'アンテナを望む尾根', '無音の岩陰', '中継柱', '雷鳥無線局', '長い影の斜面', '湖の見える窓', '隠れの肩', '八千の鞍部', '二本の旗', '雪庇の脇道', '最後の岩陰', '鏡岳山頂']
 HINT = ['山頂の光を探す', '木の間に、湖の反射が残る', '水音はもう聞こえる。滝はまだ見えない', '木橋から、虹の出る水煙を見上げる', '水門を開き、橋に灯りをともす', '背の低い灌木から、湖を見下ろす', '岩門の向こうだけ、草が動いている', '雲が切れ、風下へ鳥影が流れる', '風上を見つけて、旗をそろえる', '背後の草原を、一度だけ見る', '石積みの間で、霧が白くなる', '雲を抜け、尾根だけが島になる', '雲底の高さで、見える峰が変わる', '壁の内側で、風の音がこもる', '融け水の青い細流と出会う', '氷の門の中で、青い影を見る', '氷に光を当て、縞を追う', '洞口の明るさに、目を慣らす', '雪面に三脚の影が伸びる', '天窓付きの暗室に入る', '光を切り、暗い星を探す', '細いアンテナが遠くに見える', '岩陰で、試験音が途切れる', '尾根の反対側に中継柱が立つ', '中継に切り替え、二つの音を戻す', '斜面に細長い影が伸びる', '雲の切れ間に、湖の色が戻る', '肩を越えると、山頂が一度隠れる', '照準を重ね、最後の尾根を測る', '橙の旗が、二本先まで見通せる', '雪庇には近づかず、内側の道へ', '最後の岩陰で、風が弱まる', '振り返り、湖へ合図を送る']
 BOARDS = {
  'mirror0': ('光通信', '山頂の印を、輪の中へ。', ['左右・上下の真鍮つまみで、照準を山頂に合わせる。', '合うと針が振れ、頂上までの距離が読める。', '手を上げにくいときは「合わせる」を押すだけでよい。'], '頂上から、ここに合図を送れます。'),
@@ -71,10 +71,10 @@ def rose(names):
     return f
 def panel():   # where things are, at the camp
     def f(im, d, W, H):
-        d.rectangle([0, 0, W, H], fill=NAVY); d.text((50, 34), '鏡岳自然技術公園', font=mincho(70), fill=WHITE); d.text((52, 134), '片道 24.0 km　　標高差 6,400 m　　橙の旗をたどる', font=sans(32, 500), fill=MINT); X = lambda s: 60 + (W - 130) * s / 24000; Y = lambda a: H - 96 - (a - 2449) / 6400 * (H - 330)
+        d.rectangle([0, 0, W, H], fill=NAVY); d.text((50, 34), '鏡岳ラリー　コース図', font=mincho(70), fill=WHITE); d.text((52, 134), '全長 24.0 km　　標高差 6,400 m　　四つのステージ', font=sans(32, 500), fill=MINT); X = lambda s: 60 + (W - 130) * s / 24000; Y = lambda a: H - 96 - (a - 2449) / 6400 * (H - 330)
         P = np.loadtxt(DATA / 'Route.csv', delimiter=',', skiprows=1)[::60]; pts = [(X(p[0]), Y(p[4])) for p in P]; d.polygon(pts + [(pts[-1][0], H - 96), (pts[0][0], H - 96)], fill='#22505a'); d.line(pts, fill=ORG, width=7, joint='curve')
         for i in range(0, 33, 4):
-            x, y = X(ST[i, 0]), Y(ST[i, 4]); d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=BRASS); d.text((x + (0 if i else 18), y - 20), NAMES[i].replace('ベースキャンプ', ''), font=sans(23, 700), fill=WHITE, anchor='rs' if i > 26 else 'ms' if i else 'ls'); d.text((x, H - 84), f'{i * .75:g}' + (' km' if i == 32 else ''), font=sans(22, 500), fill=MINT, anchor='ma')
+            x, y = X(ST[i, 0]), Y(ST[i, 4]); d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=BRASS); d.text((x + (0 if i else 18), y - 20), NAMES[i].replace('サービスパーク', ''), font=sans(23, 700), fill=WHITE, anchor='rs' if i > 26 else 'ms' if i else 'ls'); d.text((x, H - 84), f'{i * .75:g}' + (' km' if i == 32 else ''), font=sans(22, 500), fill=MINT, anchor='ma')
     return f
 def fill():
     for i in range(33): add('cp%02d' % i, 512, 330, station(i), .86)
@@ -84,7 +84,7 @@ def fill():
     add('g_flow', 256, 256, gauge(0, 4, 4, 'L/s')); add('g_power', 256, 256, gauge(0, 100, 4, 'W')); add('g_short', 256, 256, gauge(0, 80, 4, '不足 W', .02)); add('g_recv', 256, 256, gauge(0, 10, 5, '受信')); add('g_reply', 256, 256, gauge(None, None, 4, '返事')); add('g_aim', 256, 256, gauge(None, None, 4, '照準')); add('g_wind', 256, 256, gauge(0, 20, 4, 'm/s'))
     add('rose', 512, 512, rose('北 北東 東 南東 南 南西 西 北西'.split())); add('panel', 1200, 760, panel()); add('white', 32, 32, lambda im, d, W, H: d.rectangle([0, 0, W, H], fill='#ffffff'))
     add('summit', 220, 900, lambda im, d, W, H: (d.rectangle([0, 0, W, H], fill='#5b4636'), [d.text((W / 2, 90 + k * 132), c, font=mincho(120), fill=WHITE, anchor='mm') for k, c in enumerate('鏡岳山頂')], d.text((W / 2, 660), '8849', font=sans(80, 700), fill=ORG, anchor='mm'), d.text((W / 2, 740), 'm', font=sans(56, 700), fill=ORG, anchor='mm')))
-    add('hut', 512, 128, label('鏡湖小屋', '#4a382b', WHITE, 74)); add('resume', 620, 150, label('続きから登る', NAVY, WHITE, 74)); add('start', 620, 150, label('橙の旗をたどって、はじめの一歩', NAVY, WHITE, 38)); add('v_12025', 300, 84, label('12,025 m', NAVY, WHITE, 58)); add('v_1279', 300, 84, label('1,279 m', NAVY, WHITE, 58)); add('trailhead', 620, 150, label('登山口　橙の旗をたどる', NAVY, WHITE, 50)); add('reticle', 256, 256, reticle(False)); add('mark_peak', 128, 128, mark('peak')); add('mark_lake', 128, 128, mark('lake')); add('target', 256, 256, target()); add('target_b', 256, 256, target('#e4622c'))
+    add('hut', 512, 128, label('鏡湖小屋', '#4a382b', WHITE, 74)); add('resume', 620, 150, label('続きの地点へ', NAVY, WHITE, 74)); add('start', 620, 150, label('橙の旗が、コースの目印', NAVY, WHITE, 46)); add('v_12025', 300, 84, label('12,025 m', NAVY, WHITE, 58)); add('v_1279', 300, 84, label('1,279 m', NAVY, WHITE, 58)); add('trailhead', 620, 150, label('SS1 スタートはこの先', NAVY, WHITE, 50)); add('reticle', 256, 256, reticle(False)); add('mark_peak', 128, 128, mark('peak')); add('mark_lake', 128, 128, mark('lake')); add('target', 256, 256, target()); add('target_b', 256, 256, target('#e4622c'))
 def reticle(_):
     def f(im, d, W, H): d.rectangle([0, 0, W, H], fill='#0f2a35'); c = W / 2; [d.ellipse([c - r, c - r, c + r, c + r], outline='#e4b15d', width=w) for r, w in ((110, 6), (40, 5))]; [d.line(q, fill='#e4b15d', width=3) for q in ((c, 10, c, 80), (c, 176, c, 246), (10, c, 80, c), (176, c, 246, c))]
     return f

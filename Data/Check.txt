@@ -1,55 +1,55 @@
 KAGAMI 8849    |    geometry check
 Park.bytes, as Unity reads it, compared with Route.csv and Stations.csv
 
-Nodes / meshes / triangles   731 / 605 / 1136107
-Planted copies near / far   41082 / 50328
+Nodes / meshes / triangles   1172 / 892 / 1442796
+Planted copies near / far   39419 / 50499
 Trail meshes   32
-Trail triangles   19200
+Trail triangles   134400
 Station anchors   33
 Joint pairs (bit-identical ends)   31/31
-Length   23999.999714 m
-Maximum triangle inclination   22.39591 deg
-Maximum centre deviation from CSV   0.000268 m
+Length along the chords of 2.5 m   23998.359 m
+Maximum triangle inclination   32.48729 deg
+Maximum centre deviation from CSV   0.012058 m
 
-Walker, radius 0.20 m, moved along three lanes in steps of 0.5 m against 284876 solid triangles. Smallest gap from its axis:
-  left    0.31 m   at 16242 m   (Trail/Deck_21)
-  centre   0.31 m   at 12378 m   (Trail/Deck_16)
-  right   0.30 m   at 12380 m   (Trail/Deck_16)
+A car, 1.74 m wide, moved along the middle and 2.2 m to each side of it (or as far as the road goes) in steps of 0.5 m against 459192 solid triangles. Smallest gap from its long axis, 0.95 to 1.35 m above the road:
+  left    0.75 m   at 15910 m   (Ground/Ground_21)
+  centre   0.96 m   at 13102 m   (Ground/Ground_17)
+  right   0.82 m   at 4967 m   (Ground/Ground_06)
 
 Relay masts seen from camp, least height of the line of sight above the ground (trees not counted):
-  CP04 11.5 m   CP08 8.2 m   CP12 10.1 m   CP16 12.2 m   CP20 11.0 m   CP24 13.4 m   CP28 4.4 m
+  CP04 9.2 m   CP08 9.0 m   CP12 6.3 m   CP16 13.9 m   CP20 6.3 m   CP24 2.2 m   CP28 6.1 m
 
-CP00 - CP01    749.999755 m
-CP01 - CP02    749.999948 m
-CP02 - CP03    750.000063 m
-CP03 - CP04    749.999988 m
-CP04 - CP05    749.999976 m
-CP05 - CP06    750.000006 m
-CP06 - CP07    750.000031 m
-CP07 - CP08    749.999888 m
-CP08 - CP09    750.000101 m
-CP09 - CP10    750.000007 m
-CP10 - CP11    749.999988 m
-CP11 - CP12    750.000011 m
-CP12 - CP13    749.999997 m
-CP13 - CP14    750.000003 m
-CP14 - CP15    749.999994 m
-CP15 - CP16    749.999996 m
-CP16 - CP17    749.999994 m
-CP17 - CP18    750.000009 m
-CP18 - CP19    749.999996 m
-CP19 - CP20    749.999993 m
-CP20 - CP21    750.000001 m
-CP21 - CP22    750.000005 m
-CP22 - CP23    750.000014 m
-CP23 - CP24    749.999975 m
-CP24 - CP25    749.999978 m
-CP25 - CP26    750.000034 m
-CP26 - CP27    750.000003 m
-CP27 - CP28    749.999983 m
-CP28 - CP29    749.999940 m
-CP29 - CP30    750.000051 m
-CP30 - CP31    750.000008 m
-CP31 - CP32    749.999978 m
+CP00 - CP01    749.971209 m
+CP01 - CP02    749.928975 m
+CP02 - CP03    749.976090 m
+CP03 - CP04    749.941789 m
+CP04 - CP05    749.927724 m
+CP05 - CP06    749.966711 m
+CP06 - CP07    749.934025 m
+CP07 - CP08    749.978297 m
+CP08 - CP09    749.927304 m
+CP09 - CP10    749.909654 m
+CP10 - CP11    749.945982 m
+CP11 - CP12    749.958234 m
+CP12 - CP13    749.947933 m
+CP13 - CP14    749.945265 m
+CP14 - CP15    749.946361 m
+CP15 - CP16    749.938953 m
+CP16 - CP17    749.970136 m
+CP17 - CP18    749.974750 m
+CP18 - CP19    749.945979 m
+CP19 - CP20    749.983320 m
+CP20 - CP21    749.947972 m
+CP21 - CP22    749.897085 m
+CP22 - CP23    749.937793 m
+CP23 - CP24    749.968597 m
+CP24 - CP25    749.918450 m
+CP25 - CP26    749.974363 m
+CP26 - CP27    749.938080 m
+CP27 - CP28    749.945435 m
+CP28 - CP29    749.940360 m
+CP29 - CP30    749.961147 m
+CP30 - CP31    749.961204 m
+CP31 - CP32    749.949616 m
 
 Geometry only. No VRChat player physics, networking or frame rate claims.

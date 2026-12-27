@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>鏡岳自然技術公園</title>
-<meta name="claude:search" content="ブラウザで歩ける架空の高山公園、鏡岳自然技術公園（KAGAMI 8849）の下見用プレビュー。湖畔のキャンプから標高8,849 mの山頂まで24 kmの登山道を一人称で歩き、水車、風向計、雲、氷床コア、天体観測、無線、測量の展示を操作し、信号鏡で麓へ光を返す。朝焼けの湖と雪山の3D。VRChatワールドの確認用ウォークスルー。walking simulator, mountain trail, WebGL.">
+<title>鏡岳ラリー</title>
+<meta name="claude:search" content="ブラウザで走れる架空のヒルクライム・ラリー、鏡岳ラリー（KAGAMI 8849）。湖畔のサービスパークから標高8,849 mの山頂まで24 km、4つのスペシャルステージを一人称か車の後ろから運転する。砂利、板道、雪道、つり橋、トンネル、ヘアピン。日本語ペースノート、計時、自己ベスト、自動運転の見本。VRChatワールドの下見用プレビュー。rally driving game, hill climb, WebGL.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;border:0;border-radius:6px;min-height:44px;pad
 #start>div{width:min(1120px,100%);margin:0 auto;padding:32px 24px 36px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:end}
 h1{font:700 clamp(34px,5.4vw,58px)/1.12 var(--mincho);margin:0 0 12px;text-wrap:balance}#start p{margin:0;max-width:34em;color:var(--soft)}
 #start dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:15px}#start dt{color:var(--brass)}#start dd{margin:0}
-.cta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:56px}#enter{display:flex;flex-wrap:wrap;gap:12px}#go{background:var(--flag);color:#1b0d05;font-weight:700;font-size:18px;min-height:56px;padding:0 30px}#go:hover{background:#ff7a42}#gos{min-height:56px;background:#17474c}
+.cta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:56px}#enter{display:flex;flex-wrap:wrap;gap:12px}#go{background:var(--flag);color:#1b0d05;font-weight:700;font-size:18px;min-height:56px;padding:0 30px}#go:hover{background:#ff7a42}#gos,#demo{min-height:56px;background:#17474c}
 #load{flex:1 1 280px;max-width:520px}#load div,#bar{height:4px;background:#ffffff38;border-radius:2px;overflow:hidden}#load i,#bar i{display:block;height:100%;width:0;background:var(--brass)}#load span{display:block;margin-top:8px;font-size:14px;color:var(--soft)}
 #fail{max-width:46em}#fail code{display:block;font-size:13px;color:var(--brass);overflow-wrap:anywhere}
 #ui{pointer-events:none;position:fixed;inset:0}#ui>*{pointer-events:auto}
@@ -28,24 +28,40 @@ h1{font:700 clamp(34px,5.4vw,58px)/1.12 var(--mincho);margin:0 0 12px;text-wrap:
 ol{list-style:none;margin:0;padding:0}#places li button{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;padding:0 10px;font-size:15px}#places li button:hover{background:#17474c}#places li b{font-weight:500}#places .main b{font-weight:700;color:var(--brass)}#places span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft)}
 fieldset{border:0;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}legend{font-size:14px;color:var(--soft);margin-bottom:4px;padding:0}label{position:relative}label input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}label span{display:grid;place-items:center;min-height:44px;padding:0 14px;background:#17474c;border-radius:6px;font-size:14px}label input:checked+span{background:var(--brass);color:#1d1405;font-weight:700}label input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
 #stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid #ffffff80;pointer-events:none}#stick i{position:absolute;inset:32px;border-radius:50%;background:#ffffff80}
-@media(max-width:760px){#start>div{grid-template-columns:minmax(0,1fr);padding:24px 18px 26px}#hud{left:10px;bottom:10px;width:190px;padding:8px 12px}#hud b{font-size:30px}#hud p{font-size:13px}#panel{left:10px;right:10px;bottom:10px;width:auto}#toast{top:70px;left:14px}#top{left:10px;right:10px}#top button{padding:0 10px}body:has(#panel:not([hidden])) #hud{display:none}}
+#clock{position:absolute;left:16px;top:14px;min-width:216px;padding:10px 14px;border-radius:8px;background:#0d3034d9;pointer-events:none!important}#clock span{display:block;font-size:14px;color:var(--soft)}#clock b{display:block;font:700 34px/1.15 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.01em}#clock small{font-size:14px}
+#pace{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-start;pointer-events:none!important}#pace>div{display:grid;justify-items:center;background:#0d3034d9;border-radius:8px;padding:8px 10px;text-align:center}#pace i{display:block;width:74px;aspect-ratio:1;border-radius:6px}#pace b{font-size:16px;line-height:1.3;margin-top:4px;min-width:5.5em}#pace span{font-size:15px;font-variant-numeric:tabular-nums;color:var(--brass);min-height:1.5em}#n1{opacity:.82}#pace #n1 i{width:44px}#pace #n1 b{font-size:13px;font-weight:500}
+#lamps{position:absolute;left:50%;top:196px;transform:translateX(-50%);display:flex;gap:12px;padding:12px 16px;border-radius:8px;background:#0a1416e6;pointer-events:none!important}#lamps i{width:34px;aspect-ratio:1;border-radius:50%;background:#2b3436}#lamps .on{background:#ff3b22}#lamps .go{background:#35e07a}
+#dash{position:absolute;left:16px;bottom:14px;width:232px;padding:10px 14px 12px;border-radius:8px;background:#0d3034d9;pointer-events:none!important}#dash div:first-child{display:flex;align-items:baseline;gap:6px}#dash b{font:700 52px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.03em;min-width:1.75em;text-align:right}#dash small{font-size:15px;color:var(--soft)}#gear{margin-left:auto;font-weight:700;font-size:28px;line-height:1;color:var(--brass)}#rpm{height:8px;margin:8px 0 6px;background:#ffffff2e;border-radius:2px;overflow:hidden}#rpm i{display:block;height:100%;background:var(--brass);transform-origin:left}#rpm.red i{background:#ff5a35}#dalt{font-size:15px;font-variant-numeric:tabular-nums}
+#pads{position:absolute;inset:auto 0 0 0;height:0;user-select:none;-webkit-user-select:none}#pads>*{position:absolute;touch-action:none}#p-steer{left:14px;bottom:128px;width:172px;height:84px;border-radius:8px;background:#0d3034b8;display:grid;place-items:center}#p-steer i{width:58px;height:58px;border-radius:50%;background:#f6f2e8d0}#pads button{background:#0d3034c8;font-weight:700;font-size:15px;padding:0}#pads .on{background:var(--brass);color:#1d1405}#p-gas{right:14px;bottom:24px;width:84px;height:124px}#p-brake{right:106px;bottom:24px;width:84px;height:84px}#p-hand{right:106px;bottom:116px;width:84px;height:52px;font-size:13px!important}
+#stages em{grid-row:2;font-style:normal;font-size:13px;color:var(--soft)}#stages #sl button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;padding:8px 12px;margin-bottom:6px;column-gap:12px}#stages #sl span{grid-area:1/2/3/3;font-size:15px;font-variant-numeric:tabular-nums}#stages h3{font:700 17px/1.3 var(--mincho);margin:14px 0 6px}
+#result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));background:#0d3034f5;border-radius:10px;padding:22px 24px}#result h2{font:700 22px/1.3 var(--mincho);margin:0}#result output{display:block;font:700 60px/1.15 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.03em}#result p{margin:0 0 12px;color:var(--brass)}#result dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:2px 18px}#result dt{color:var(--soft)}#result dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}#result div{display:flex;gap:10px;flex-wrap:wrap}#next{background:var(--flag);color:#1b0d05;font-weight:700}#next:hover{background:#ff7a42}
+.drive #toast{top:136px}body:not(.drive) :is(#b-view,#b-reset){display:none}
+#top{max-width:calc(50% - 150px)}
+@media(max-width:760px){#top{max-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#top button{font-size:13px;padding:0 4px!important}#clock{left:10px;top:112px;min-width:0;width:168px;padding:8px 12px}#clock b{font-size:28px}#pace{left:auto;right:10px;top:112px;transform:none}#pace i{width:58px}#pace #n1{display:none}#lamps{top:264px}.drive #toast{top:216px;left:14px}#dash{left:14px;bottom:20px;width:172px;padding:8px 12px 10px}#dash b{font-size:38px}#gear{font-size:22px}#start>div{grid-template-columns:minmax(0,1fr);padding:24px 18px 26px}#hud{left:10px;bottom:10px;width:190px;padding:8px 12px}#hud b{font-size:30px}#hud p{font-size:13px}#panel{left:10px;right:10px;bottom:10px;width:auto}#toast{top:70px;left:14px}#top{left:10px;right:10px}#top button{padding:0 10px}body:has(#panel:not([hidden])) #hud{display:none}}
+@media(max-aspect-ratio:4/5){#start{background:linear-gradient(to top,#0b272b 50%,#0b272bcc 60%,#0b272b00 74%),url(start.webp) 46% top/auto 62% no-repeat #0b272b}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
-<canvas id="view" tabindex="0" aria-label="鏡岳の登山道。矢印キーで歩き、ドラッグで見回す"></canvas>
+<canvas id="view" tabindex="0" aria-label="鏡岳のラリーコース。W A S D か矢印キーで運転、ドラッグで見回す"></canvas>
 <div id="ui" hidden>
   <div id="hud"><b id="alt">2,449</b><small> m</small><p><span id="where"></span><br><span id="km">0.00</span> km、山頂まで <span id="left">24.00</span> km</p><div id="bar"><i></i></div></div>
+  <div id="clock" hidden><span id="course"></span><b id="time">0:00.0</b><small id="pen"></small></div>
+  <div id="pace" hidden><div id="n0" hidden><i></i><b></b><span></span></div><div id="n1" hidden><i></i><b></b></div></div>
+  <div id="lamps" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="dash" hidden><div><b id="kmh">0</b><small>km/h</small><span id="gear">N</span></div><div id="rpm"><i></i></div><span id="dalt"></span></div>
   <div id="toast" role="status"></div>
-  <nav id="top" aria-label="メニュー"><button id="auto" aria-pressed="false">道なりに歩く</button><button id="b-places" aria-expanded="false">地点へ移る</button><button id="b-set" aria-expanded="false">設定</button><button id="b-snd">音を出す</button></nav>
+  <div id="pads" hidden><div id="p-steer" aria-label="ハンドル"><i></i></div><button id="p-hand">サイド</button><button id="p-brake">ブレーキ</button><button id="p-gas">アクセル</button></div>
+  <nav id="top" aria-label="メニュー"><button id="b-stages" aria-expanded="false">コース</button><button id="seat">降りる</button><button id="auto" aria-pressed="false">自動運転</button><button id="b-view" title="運転席と車の後ろを切り替える（C）">視点</button><button id="b-reset" title="コースの真ん中へ戻す（R）">復帰</button><button id="b-set" aria-expanded="false">設定</button><button id="b-snd">音 オン</button></nav>
   <section id="panel" hidden></section>
-  <section id="places" class="sheet" hidden><header><h2>地点へ移る</h2><button class="close">閉じる</button></header><p>下見用の移動です。VRChat 版では、歩いて着いた地点だけ再開できます。</p><ol></ol></section>
+  <section id="stages" class="sheet" hidden><header><h2>コース</h2><button class="close">閉じる</button></header><p>スタート線で止まると、合図が始まります。</p><ol id="sl"></ol><h3>途中の地点へ移る</h3><ol id="places"></ol></section>
   <section id="settings" class="sheet" hidden><header><h2>設定</h2><button class="close">閉じる</button></header>
-    <fieldset id="o-speed"><legend>歩く速さ（Shift で2倍）</legend></fieldset><fieldset id="o-snow"><legend>吹雪</legend></fieldset><fieldset id="o-amb"><legend>環境音</legend></fieldset><fieldset id="o-far"><legend>遠景と植生</legend></fieldset><fieldset id="o-res"><legend>画面の細かさ</legend></fieldset></section>
+    <fieldset id="o-voice"><legend>ペースノートの読み上げ</legend></fieldset><fieldset id="o-snow"><legend>吹雪</legend></fieldset><fieldset id="o-amb"><legend>環境音</legend></fieldset><fieldset id="o-far"><legend>遠景と植生</legend></fieldset><fieldset id="o-res"><legend>画面の細かさ</legend></fieldset><fieldset id="o-speed"><legend>歩く速さ（Shift で2倍）</legend></fieldset></section>
+  <section id="result" role="dialog" aria-label="結果" hidden><h2></h2><output></output><p></p><dl></dl><div><button id="next"></button><button id="again">もう一度走る</button></div></section>
 </div>
 <div id="stick" hidden><i></i></div>
 <main id="start"><div>
-  <section><h1>鏡岳自然技術公園</h1><p>湖畔から標高 8,849 m の山頂まで、24 km の登山道。途中の九つの展示を動かし、頂上から麓へ光を返します。</p></section>
-  <dl><dt>歩く</dt><dd>W A S D か矢印キー。スマートフォンは画面左下をなぞる</dd><dt>見回す</dt><dd>画面をドラッグ</dd><dt>触る</dt><dd>真鍮のつまみを押す。近づくと操作盤も出ます</dd></dl>
-  <div class="cta"><div id="load"><div><i></i></div><span>読み込みを始めています</span></div><div id="enter" hidden><button id="go">湖畔から歩く</button><button id="gos">音なしで歩く</button></div><p id="fail" hidden>3D 表示を始められませんでした。WebGL 2 に対応したブラウザで、もう一度開いてください。</p></div>
+  <section><h1>鏡岳ラリー</h1><p>湖畔のサービスパークから標高 8,849 m の山頂まで、24 km。砂利、板道、雪、つり橋をつなぐ四つのステージを、ペースノートを頼りに駆け上がります。</p></section>
+  <dl><dt>運転</dt><dd>W A S D か矢印キー、Space でサイドブレーキ。ゲームパッドも使えます</dd><dt>スマートフォン</dt><dd>左下がハンドル、右下がペダル</dd><dt>そのほか</dt><dd>C 視点、R コースへ戻す、T 自動運転、F 乗り降り、1〜5 コース選択</dd></dl>
+  <div class="cta"><div id="load"><div><i></i></div><span>読み込みを始めています</span></div><div id="enter" hidden><button id="go">SS1 を走る</button><button id="demo">自動運転で見る</button><button id="gos">音なしで走る</button></div><p id="fail" hidden>3D 表示を始められませんでした。WebGL 2 に対応したブラウザで、もう一度開いてください。</p></div>
 </div></main>
 <script type="module" src="./app.js"></script>
 </body></html>

@@ -10,6 +10,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
 using VRC.SDK3.Components;
 using VRC.SDKBase;
 using Object = UnityEngine.Object;
@@ -48,7 +49,7 @@ public static class KagamiWorld
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         dest = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder("Assets", "KagamiWorld"));
         Paints(); Say("地形と建物", .22f); Nodes(); if (plants) Planting();
-        Say("音", .8f); var spawn = Stations(); Sounds(); Say("展示の配線", .86f); Exhibits(); foreach (var u in made) UdonSharpEditorUtility.CopyProxyToUdon(u);
+        Say("音", .8f); var spawn = Stations(); Sounds(); Say("展示の配線", .86f); Exhibits(); Say("競技車とステージ", .9f); Rally(); foreach (var u in made) UdonSharpEditorUtility.CopyProxyToUdon(u);
         Say("光", .92f); Light(spawn); Surroundings();
         AssetDatabase.SaveAssets(); if (!EditorSceneManager.SaveScene(scene, dest + "/Kagami.unity")) throw new IOException("シーンを保存できませんでした。");
         Selection.activeTransform = spawn; if (SceneView.lastActiveSceneView != null) SceneView.lastActiveSceneView.LookAt(spawn.position + new Vector3(0f, 2f, 6f), Quaternion.Euler(4f, 0f, 0f), 12f);
@@ -59,7 +60,8 @@ public static class KagamiWorld
     static readonly Type[] Scripts =
     {
         typeof(KagamiDial), typeof(KagamiButton), typeof(KagamiGate), typeof(KagamiLog), typeof(KagamiSignal), typeof(KagamiAir), typeof(KagamiHut), typeof(KagamiMirror),
-        typeof(KagamiHydro), typeof(KagamiWind), typeof(KagamiCloud), typeof(KagamiIce), typeof(KagamiStars), typeof(KagamiRadio), typeof(KagamiRange)
+        typeof(KagamiHydro), typeof(KagamiWind), typeof(KagamiCloud), typeof(KagamiIce), typeof(KagamiStars), typeof(KagamiRadio), typeof(KagamiRange),
+        typeof(KagamiBoard), typeof(KagamiRally), typeof(KagamiSeat), typeof(KagamiCar)
     };
 
     static void Programs()
@@ -147,8 +149,8 @@ public static class KagamiWorld
     static void Planting()
     {
         var protos = park.head["protos"].Select(p => (string)p).ToArray(); var known = park.head["meshes"].ToDictionary(m => (string)m["name"]); var cache = new KagamiPark.Shape[protos.Length]; Func<int, KagamiPark.Shape> shape = i => cache[i] ?? (cache[i] = park.Get(known["lib/" + protos[i]]));
-        Func<int, int> kind = i => { string p = protos[i]; return p.StartsWith("grass") || p.StartsWith("bush") ? 1 : p.StartsWith("rock") ? 2 : p.StartsWith("rail") || p.StartsWith("post") || p == "pennant" ? 3 : 0; };
-        var titles = new[] { "Trees", "Plants", "Rocks", "Rails" }; var range = new[] { 75f, 50f, 150f, 220f }; var parent = titles.Select(t => { var o = new GameObject(t); o.transform.SetParent(at["Trail"].transform, false); return o.transform; }).ToArray(); plants = parent[1].gameObject; var boxes = titles.Select(Box).ToArray();
+        Func<int, int> kind = i => { string p = protos[i]; return p.StartsWith("grass") || p.StartsWith("bush") ? 1 : p.StartsWith("rock") ? 2 : p.StartsWith("rail") || p.StartsWith("post") || p == "pennant" || p.StartsWith("bar_") || p.StartsWith("arrow_") || p == "bale" || p == "tyres" || p == "cone" ? 3 : 0; };
+        var titles = new[] { "Trees", "Plants", "Rocks", "Rails" }; var range = new[] { 95f, 58f, 210f, 420f }; var parent = titles.Select(t => { var o = new GameObject(t); o.transform.SetParent(at["Trail"].transform, false); return o.transform; }).ToArray(); plants = parent[1].gameObject; var boxes = titles.Select(Box).ToArray();
         var near = park.head["inst"][0]; var all = park.Copies(near); var chunks = (JArray)near["chunks"];
         for (int k = 0; k < chunks.Count; k++)
         {
@@ -177,6 +179,9 @@ public static class KagamiWorld
 
     static KagamiLog log;
     static KagamiAir air;
+    static KagamiSignal relay;
+    static AudioSource clicks;
+    static AudioClip pressed;
 
     static Transform Stations()
     {
@@ -250,13 +255,62 @@ public static class KagamiWorld
             if (dial != null && dial.StartsWith("set.")) { u.target = air; u.call = dial == "set.snow" ? "NextSnow" : dial == "set.ambience" ? "NextAmbience" : "NextDistance"; } else if (dial != null) u.dial = dials[dial];
             else if (call == "aim0:Assist") { u.target = lake; u.call = "Assist"; } else if (call == "aim8:Assist") { u.target = top; u.call = "Assist"; } else if (call == "signal:Send") { u.target = si; u.call = "Send"; } else if (call == "signal:Reply") { u.target = si; u.call = "Reply"; } else throw new InvalidDataException("ボタン: " + call);
         }
-        var re = Button(G(w["resume"]["trigger"]), "前回の続きへ戻る", click, press); re.target = log; re.call = "Resume";
+        var re = Button(G(w["resume"]["trigger"]), "前回の続きへ戻る", click, press); re.target = log; re.call = "Resume"; relay = si; clicks = click; pressed = press;
     }
 
     static KagamiButton Button(GameObject o, string text, AudioSource voice, AudioClip click)
     {
         var u = Udon<KagamiButton>(o); u.voice = voice; u.click = click; var b = UdonSharpEditorUtility.GetBackingUdonBehaviour(u); b.interactText = text; b.proximity = 2.2f; return u;
     }
+
+    // ---------------------------------------------------------------- the rally: clock, boards, eight cars
+    static void Rally()
+    {
+        var r = park.head["rally"]; Func<JToken, float[]> num = a => a.Select(x => (float)x).ToArray(); var titles = new[] { "SS1 湖畔", "SS2 雲海", "SS3 氷河", "SS4 頂稜", "全線 24 km" }; var o = new GameObject("Rally"); o.transform.position = at["CP00"].transform.position;
+        var ra = Udon<KagamiRally>(o); var bo = Udon<KagamiBoard>(Planted("Results", o.transform, o.transform.position), Networking.SyncType.Manual); var c = r["cockpit"];
+        var road = r["road"]; ra.road = Enumerable.Range(0, road.Count() / 3).Select(i => KagamiPark.Vec(road, i * 3)).ToArray(); ra.half = num(r["half"]); var f = park.head["surface"]; var kinds = new[] { "deck", "gravel", "snowpath", "grate" }; ra.surfaceFrom = f.Select(s => (int)s[0]).ToArray(); ra.surfaceKind = f.Select(s => Array.IndexOf(kinds, (string)s[1])).ToArray();
+        var st = r["stages"]; ra.starts = st.Select(s => (float)s["start"]).Concat(new[] { (float)st[0]["start"] }).ToArray(); ra.finishes = st.Select(s => (float)s["finish"]).Concat(new[] { (float)st[3]["finish"] }).ToArray(); ra.titles = titles; ra.back = (float)r["back"]; ra.lights = st.SelectMany(s => Gs(s["lamps"]).Concat(new[] { G(s["go"]) })).ToArray(); foreach (var l in ra.lights) l.SetActive(false);
+        ra.notes = r["notes"].SelectMany(n => num(n)).ToArray(); ra.cockpit = G(c["node"]); ra.iconsNow = Gs(c["now"]); ra.iconsNext = Gs(c["next"]); ra.screen = Sheet(G(c["screen"]), .25f, .105f, .030f, TextAnchor.UpperCenter); ra.distance = Sheet(G(c["far"]), .10f, .05f, .036f, TextAnchor.MiddleLeft);
+        ra.mate = Voice("Co-driver", ra.cockpit.transform, ra.cockpit.transform.position, 0f, 0f); ra.wordNote = r["icons"].Select(n => Clip(n + ".wav")).ToArray(); ra.wordFlag = new[] { Clip("m_long.wav"), Clip("m_tight.wav"), Clip("m_open.wav") }; ra.metres = new[] { 30, 50, 70, 100, 150, 200, 300 }; ra.wordDistance = ra.metres.Select(m => Clip("d" + m + ".wav")).ToArray(); ra.wordCount = Enumerable.Range(0, 6).Select(i => Clip("c" + i + ".wav")).ToArray();
+        ra.wordReady = Clip("v_ready.wav"); ra.wordFalse = Clip("v_false.wav"); ra.wordReset = Clip("v_reset.wav"); ra.wordDone = Clip("v_done.wav"); ra.wordBest = Clip("v_best.wav"); ra.beep = Clip("beep.wav"); ra.beepGo = Clip("beep_go.wav");
+        bo.titles = titles; bo.faces = r["results"].SelectMany(q => Enumerable.Range(0, 5).Select(i => Column(G(q), i))).ToArray(); foreach (var q in r["results"]) { var how = Column(G(q), 5); how.gameObject.name = "How"; how.fontSize = 34; how.color = new Color(.89f, .69f, .36f); how.text = "走り方\nスタート線で止まると、合図が始まります\nデスクトップ  W/S アクセルとブレーキ、A/D ハンドル\n  Space サイドブレーキ\nVR  右トリガー アクセル、左トリガー ブレーキ\n  左スティック ハンドル、ジャンプ サイドブレーキ\n止まってジャンプを長押しすると、降ります"; } ra.board = bo; ra.log = log; ra.signal = relay; ra.cars = r["cars"].Select((q, i) => Car(q, ra, r["eye"], i)).ToArray();
+    }
+
+    static KagamiCar Car(JToken d, KagamiRally ra, JToken eye, int k)
+    {
+        var o = G(d["node"]); var t = o.transform; var u = Udon<KagamiCar>(o, Networking.SyncType.Manual); u.rally = ra; u.number = (int)d["number"]; u.body = T(d["body"]); u.wheels = Ts(d["wheels"]); u.hand = T(d["hand"]); u.tail = G(d["tail"]); u.ground = 1; foreach (var x in o.GetComponentsInChildren<Transform>(true)) if (x.GetComponent<Collider>() == null) x.gameObject.layer = 17;
+        u.driverSeat = Seat(u, 0, eye[0]); u.mateSeat = Seat(u, 1, eye[1]); Vector3 front = t.TransformPoint(0f, .6f, 1.4f), under = t.TransformPoint(0f, .3f, -.2f);
+        u.engineLow = Quiet("Engine low", t, front, 90f, "engine_lo.ogg"); u.engineHigh = Quiet("Engine high", t, front, 110f, "engine_hi.ogg"); u.roll = Quiet("Tyres", t, under, 45f, "roll.ogg"); u.slideSound = Quiet("Slide", t, under, 60f, "slide.ogg"); u.shots = Voice("Shots", t, t.TransformPoint(0f, .4f, -1.6f), 3f, 60f); u.pop = Clip("pop.wav"); u.crash = Clip("crash.wav"); u.clunk = Clip("clunk.wav"); u.dust = Dust(t);
+        var keys = new List<KagamiButton>(); foreach (var b in d["buttons"]) { string call = (string)b[1]; var q = Button(G(b[0]), call == "Recover" ? "コースへ戻す（計測中は +10 秒）" : call == "Leave" ? "降りる" : call == "NextCourse" ? "次のコースを選ぶ" : call == "ToStart" ? "選んだコースのスタートへ" : call == "Voice" ? "ペースノートの読み上げ" : "サービスパークへ戻る", clicks, pressed); q.target = u; q.call = call; keys.Add(q); }
+        u.keys = keys.ToArray(); return u;
+    }
+
+    static AudioSource Quiet(string name, Transform parent, Vector3 p, float far, string clip) { var a = Voice(name, parent, p, 3f, far, Clip(clip), 0f); a.playOnAwake = false; return a; }
+
+    // The station stands so that an average seated avatar looks out of the crew's eyes; KagamiSeat corrects the rest.
+    static KagamiSeat Seat(KagamiCar car, int place, JToken eye)
+    {
+        var e = KagamiPark.Vec(eye); float side = Mathf.Sign(e.x); var t = car.transform; var o = Planted(place == 0 ? "Driver" : "Co-driver", t, t.position); o.transform.localRotation = Quaternion.identity; o.layer = 17; var box = o.AddComponent<BoxCollider>(); box.isTrigger = true; box.center = new Vector3(side * .80f, .82f, -.15f); box.size = new Vector3(.42f, .95f, 1.25f);
+        var sit = Planted("Sit", o.transform, t.TransformPoint(new Vector3(e.x, e.y - .84f, e.z - .12f))).transform; var exit = Planted("Exit", o.transform, t.TransformPoint(new Vector3(side * 1.75f, .3f, 0f))).transform; sit.localRotation = exit.localRotation = Quaternion.identity;
+        var s = o.AddComponent<VRC.SDK3.Components.VRCStation>(); s.PlayerMobility = VRC.SDKBase.VRCStation.Mobility.ImmobilizeForVehicle; s.canUseStationFromStation = false; s.disableStationExit = true; s.seated = true; s.stationEnterPlayerLocation = sit; s.stationExitPlayerLocation = exit;
+        var u = Udon<KagamiSeat>(o, Networking.SyncType.Manual); u.car = car; u.place = place; u.station = s; u.sit = sit; u.exit = exit; u.eye = e; var b = UdonSharpEditorUtility.GetBackingUdonBehaviour(u); b.interactText = place == 0 ? "運転席に乗る" : "助手席に乗る"; b.proximity = 3f; return u;
+    }
+
+    static ParticleSystem Dust(Transform car)
+    {
+        var o = Planted("Dust", car, car.TransformPoint(0f, .12f, -1.5f)); o.transform.localRotation = Quaternion.Euler(-60f, 180f, 0f); o.layer = 17; var p = o.AddComponent<ParticleSystem>(); p.Stop(); var m = p.main; m.loop = true; m.playOnAwake = false; m.simulationSpace = ParticleSystemSimulationSpace.World; m.startLifetime = new ParticleSystem.MinMaxCurve(.9f, 2.2f); m.startSpeed = new ParticleSystem.MinMaxCurve(.6f, 2.2f); m.startSize = new ParticleSystem.MinMaxCurve(.35f, .65f); m.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f); m.maxParticles = 220; m.startColor = new Color(.71f, .63f, .49f, .7f);
+        var e = p.emission; e.rateOverTime = 0f; var s = p.shape; s.shapeType = ParticleSystemShapeType.Box; s.scale = new Vector3(1.7f, .1f, .1f); var i = p.inheritVelocity; i.enabled = true; i.mode = ParticleSystemInheritVelocityMode.Initial; i.curve = .22f; var g = p.sizeOverLifetime; g.enabled = true; g.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(.3f, 3.4f), new Keyframe(1f, 6f)));
+        var c = p.colorOverLifetime; c.enabled = true; var k = new Gradient(); k.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(.9f, .10f), new GradientAlphaKey(.4f, .5f), new GradientAlphaKey(0f, 1f) }); c.color = k; var l = p.limitVelocityOverLifetime; l.enabled = true; l.dampen = .06f; l.limit = .3f;
+        var r = o.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = Paint("dust", false); r.renderMode = ParticleSystemRenderMode.Billboard; var raw = new SerializedObject(r); var space = raw.FindProperty("m_ApplyActiveColorSpace"); if (space != null) { space.boolValue = false; raw.ApplyModifiedPropertiesWithoutUndo(); } r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.maxParticleSize = 3f; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; return p;
+    }
+
+    // A text on a surface: width, height and size of the letters in metres. The letters come from the fonts of the visitor's system.
+    static Text Sheet(GameObject on, float w, float h, float letter, TextAnchor where)
+    {
+        var o = new GameObject("Text", typeof(RectTransform), typeof(Canvas)); o.transform.SetParent(on.transform, false); o.layer = on.layer; o.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace; const int size = 48; float k = letter / size; var q = (RectTransform)o.transform; q.sizeDelta = new Vector2(w / k, h / k); q.localScale = Vector3.one * k; q.localPosition = Vector3.zero;
+        var t = o.AddComponent<Text>(); t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.fontSize = size; t.alignment = where; t.color = new Color(.96f, .95f, .90f); t.lineSpacing = 1.05f; t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false; t.supportRichText = false; t.text = ""; return t;
+    }
+    static Text Column(GameObject face, int i) { var t = Sheet(face, 1.22f, .84f, .056f, TextAnchor.UpperLeft); t.transform.localPosition = new Vector3(-1.25f + i % 3 * 1.27f, i < 3 ? .42f : -.45f, -.012f); return t; }
 
     static KagamiMirror Mirror(string home, string key, AudioClip chime)
     {

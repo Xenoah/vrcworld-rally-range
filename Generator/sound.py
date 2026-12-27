@@ -49,7 +49,19 @@ def make():
     S['wheel'] = w + .2 * noise(4, band(300, 1.4), 41) + .16 * np.sin(2 * m.pi * 47.5 * t)
     S['static'] = noise(6, band(2100, 1.2), 42) * (.25 + .75 * (slow(6, 9, 43) > .42)); t = t_(2); S['tone_low'] = np.sin(2 * m.pi * 440 * t) + .12 * np.sin(2 * m.pi * 880 * t); S['tone_high'] = np.sin(2 * m.pi * 660 * t) + .12 * np.sin(2 * m.pi * 1320 * t)     # gated by the radio script
     S['steam'] = noise(6, band(5200, .9), 44) * slow(6, 3, 45, .6, 1)
+    # the car: two engine recordings that the script speeds up and slows down, stones under the floor, tyres that slide
+    def engine(rpm, n, bright, k):
+        cyc = rpm / 120.; T = n / cyc; t = np.arange(int(round(T * SR))) / SR; ph = 2 * m.pi * cyc * t; g = rng(k); x = np.zeros(len(t))
+        for h in range(1, 60): a = (1. if h % 4 == 0 else .42 if h % 2 == 0 else .22 * g.uniform(.4, 1)) * h ** -.62 * np.exp(-(h * cyc / bright) ** 1.5); x += a * np.sin(h * ph + g.uniform(0, 6.28) * (h % 4 > 0) + .10 * np.sin(ph + h))
+        x = np.tanh(x * .9) + .22 * noise(len(t) / SR + 1e-9, band(bright * 1.2, 1.1), k + 1)[:len(t)] * (.35 + .65 * np.clip(np.sin(4 * ph), 0, 1) ** 2); return x
+    S['engine_lo'] = engine(2600, 64, 900, 110); S['engine_hi'] = engine(5400, 128, 2100, 113)
+    c = np.zeros(6 * SR); g = rng(120)
+    for _ in range(900): i = int(g.integers(len(c))); L = int(g.uniform(.002, .012) * SR); np.add.at(c, (np.arange(L) + i) % len(c), g.normal(size=L) * np.exp(-np.arange(L) / (L * .25)) * g.uniform(.05, 1) ** 3 * 5)
+    S['roll'] = noise(6, band(420, 1.5), 121) * slow(6, 7, 122, .7, 1) + .5 * c + .30 * noise(6, band(2600, 1.0), 123); S['slide'] = noise(5, band(1500, 1.1), 124) * slow(5, 14, 125, .45, 1) + .6 * noise(5, band(600, .5), 126) * slow(5, 9, 127, .2, 1)
+    S['turbo'] = noise(4, band(5200, .10), 128) * .8 + noise(4, band(3600, .5), 129) * .4
     loops = set(S)
+    t = t_(.5); S['pop'] = noise(.5, band(500, 1.4), 130) * np.exp(-t / .035) * np.minimum(1, t / .001) + .7 * np.sin(2 * m.pi * 70 * t) * np.exp(-t / .06); t = t_(.8); S['crash'] = noise(.8, band(900, 1.6), 131) * np.exp(-t / .07) + 1.2 * np.sin(2 * m.pi * (88 * t - 30 * t * t)) * np.exp(-t / .11) + .5 * noise(.8, band(3800, .7), 132) * np.exp(-t / .2)
+    t = t_(.22); S['beep'] = np.sin(2 * m.pi * 880 * t) * np.minimum(1, t / .004) * np.minimum(1, (.22 - t) / .03); t = t_(.8); S['beep_go'] = (np.sin(2 * m.pi * 1318.5 * t) + .3 * np.sin(2 * m.pi * 2637 * t)) * np.minimum(1, t / .004) * np.minimum(1, (.8 - t) / .25)
     # one-shots
     t = t_(.12); S['click'] = (np.sin(2 * m.pi * 1750 * t) * np.exp(-t / .006) + .8 * np.sin(2 * m.pi * 520 * t) * np.exp(-t / .014) + .5 * rng(50).normal(size=len(t)) * np.exp(-t / .002)); t = t_(1.6)
     S['chime'] = sum(a * np.sin(2 * m.pi * f * t) * np.exp(-t / d) for f, a, d in ((1174.7, 1, .5), (2349, .35, .25), (3530, .14, .12), (1762, .5, .4))) * np.minimum(1, t / .003); t = t_(5.5)

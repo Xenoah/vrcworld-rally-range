@@ -156,6 +156,7 @@ public class KagamiAir : UdonSharpBehaviour
         float want = ambience * .5f;
         for (int i = 0; i < rests.Length; i++)
             if (Mathf.Abs(at - rests[i] * 75) < 2) want *= .5f;
+        if (log.riding) want *= .45f;
         level = Mathf.MoveTowards(level, want, .06f);
         int n = beds.Length;
         for (int i = 0; i < n; i++)
@@ -166,7 +167,7 @@ public class KagamiAir : UdonSharpBehaviour
         before = here;
         d.y = 0f;
         float m = d.magnitude;
-        if (m > 2f || !p.IsPlayerGrounded()) return;
+        if (m > 2f || log.riding || !p.IsPlayerGrounded()) return;
         walked += m;
         if (walked < (m > .3f ? 1.15f : .78f)) return;
         walked = 0f;

@@ -1,19 +1,20 @@
 """Mountain height field. One function, height(x, z), is the ground truth for terrain,
 shoulders, planting and props. Unity metres: altitude = y + 5649."""
-import numpy as np, math
+import numpy as np, math, json
 from numba import njit, prange
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 from common import DATA, CACHE
 
-P = np.loadtxt(DATA / 'Route.csv', delimiter=',', skiprows=1)   # s x y z alt fx fz hw
-S, PX, PY, PZ, FX, FZ, HW = P[:, 0], P[:, 1], P[:, 2], P[:, 3], P[:, 5], P[:, 6], P[:, 7]
+P = np.loadtxt(DATA / 'Route.csv', delimiter=',', skiprows=1)   # s x y z alt fx fz hw bank curvature
+S, PX, PY, PZ, FX, FZ, HW, BANK, KAP = P[:, 0], P[:, 1], P[:, 2], P[:, 3], P[:, 5], P[:, 6], P[:, 7], P[:, 8], P[:, 9]
+MET = json.load(open(DATA / 'metrics.json'))
 TREE = cKDTree(np.column_stack((PX, PZ)))
 X0, X1, Z0, Z1, G = -6000., 6000., -6800., 7000., 10.
 LAKE_Y = -3201.35
 
 # the deck is a bridge here: ground is not pulled up to it
-SPANS = [(0, 62), (2188, 2242), (3030, 3092), (20360, 20480), (21850, 21942)]   # pier, timber bridge, lamp bridge, two sky bridges
+SPANS = [(0, 62), (2188, 2242), (3030, 3092)] + [tuple(round(q / 2.5) * 2.5 for q in b) for b in MET['bridges']]   # pier, timber bridge, lamp bridge, sky bridges
 
 def sstep(a, b, t):
     t = np.clip((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -39,6 +40,35 @@ def noise(x, z, seed):
                 r += w * (math.cos(t) * (u - di) + math.sin(t) * (v - dj))
         out[n] = r * 1.5
     return out
+
+CELL = 40.
+def _cells():
+    ix = np.floor((PX - X0) / CELL).astype(np.int64); iz = np.floor((PZ - Z0) / CELL).astype(np.int64); nx, nz = int((X1 - X0) / CELL) + 2, int((Z1 - Z0) / CELL) + 2; k = iz * nx + ix; o = np.argsort(k, kind='stable'); st = np.searchsorted(k[o], np.arange(nx * nz + 1)); return o, st, nx, nz
+_O, _ST, _NX, _NZ = _cells()
+@njit(cache=True, parallel=True)
+def _road(x, z, o, st, nx, nz, S, PX, PY, PZ, HW, BANK):
+    """for each point: distance to the centre line, metres along it, signed offset (right +), half width, height and bank there, and a level that joins the legs of a hairpin"""
+    out = np.empty((x.size, 7))
+    for n in prange(x.size):
+        a, b = x[n], z[n]; i = int((a - X0) // CELL); j = int((b - Z0) // CELL); best = 1e18; bk = -1; bt = 0.; sw = 0.; sy = 0.
+        for jj in range(max(j - 1, 0), min(j + 2, nz)):
+            for ii in range(max(i - 1, 0), min(i + 2, nx)):
+                c = jj * nx + ii
+                for q in range(st[c], st[c + 1]):
+                    k = o[q]; dx = a - PX[k]; dz = b - PZ[k]; r2 = dx * dx + dz * dz
+                    if r2 < 1600.: w = (1 - math.sqrt(r2) / 40.) ** 2 / (r2 + 1.) ** 2; sw += w; sy += w * PY[k]
+                    for e in (k - 1, k):
+                        if e < 0 or e > PX.size - 2: continue
+                        ux = PX[e + 1] - PX[e]; uz = PZ[e + 1] - PZ[e]; t = ((a - PX[e]) * ux + (b - PZ[e]) * uz) / (ux * ux + uz * uz); t = min(1., max(0., t)); px = a - PX[e] - ux * t; pz = b - PZ[e] - uz * t; d2 = px * px + pz * pz
+                        if d2 < best: best = d2; bk = e; bt = t
+        if bk < 0 or best > 1600.: out[n, 0] = -1.; continue
+        e = bk; t = bt; ux = PX[e + 1] - PX[e]; uz = PZ[e + 1] - PZ[e]; l = math.sqrt(ux * ux + uz * uz); f = lambda A: A[e] * (1 - t) + A[e + 1] * t
+        out[n, 0] = math.sqrt(best); out[n, 1] = f(S); out[n, 2] = ((a - PX[e]) * uz - (b - PZ[e]) * ux) / l; out[n, 3] = f(HW); out[n, 4] = f(PY); out[n, 5] = f(BANK); out[n, 6] = sy / sw if sw > 0 else out[n, 4]
+    return out
+def road(x, z):
+    x = np.asarray(x, float); z = np.asarray(z, float); r = _road(x.ravel(), z.ravel(), _O, _ST, _NX, _NZ, S, PX, PY, PZ, HW, BANK); m = r[:, 0] < 0
+    if m.any(): d, i = TREE.query(np.column_stack((x.ravel()[m], z.ravel()[m]))); r[m] = np.column_stack((d, S[i], (x.ravel()[m] - PX[i]) * FZ[i] - (z.ravel()[m] - PZ[i]) * FX[i], HW[i], PY[i], BANK[i], PY[i]))
+    return [r[:, k].reshape(x.shape) for k in range(7)]
 
 def fbm(x, z, wl, oct=5, seed=1, gain=.5, ridged=False):
     x = np.asarray(x, float); z = np.asarray(z, float); sh = x.shape
@@ -105,7 +135,13 @@ CRESTS = [
     ([(-3900, 1700, 1180), (-5300, 2300, 500), (-6000, 2000, 100)], .85),
     ([(4600, -2100, -420), (6000, -2600, -1000)], .8), ([(-4300, -900, 120), (-6000, -1300, -700)], .8),
 ]
-STREAM = [(-306, -3892, -2752), (-250, -3960, -2795), (-170, -4035, -2850), (-90, -4120, -2895), (-30, -4205, -2858), (-45, -4290, -2945), (-95, -4390, -3022), (-90, -4480, -3096), (-60, -4560, -3158), (-40, -4652, -3203)]
+_ST0 = [(-306, -3892, -2752), (-250, -3960, -2795), (-170, -4035, -2850), (-90, -4120, -2895), (-30, -4205, -2858), (-45, -4290, -2945), (-95, -4390, -3022), (-90, -4480, -3096), (-60, -4560, -3158), (-40, -4652, -3203)]
+def _stream():   # from the pool of the falls, under the timber bridge, to the lake
+    at = lambda s: np.array([np.interp(s, S, PX), np.interp(s, S, PZ)]); a, b = np.array(_ST0[0][:2]), np.array(_ST0[4][:2]); A, B = at(2990) + (-15, -26), at(2215) + (-13, -3); c = complex(*(B - A)) / complex(*(b - a)); o = []
+    for k, (x, z, y) in enumerate(_ST0):
+        q = complex(*A) + c * complex(x - a[0], z - a[1]) if k < 5 else complex(x, z) + complex(*(B - b)) * (1 - (k - 4) / 5) ** 1.5; o.append((q.real, q.imag, y))
+    return o
+STREAM = _stream()
 LAKE = np.array([(-22, -5068), (-92, -4994), (-215, -4900), (-318, -4818), (-330, -4752), (-250, -4696), (-120, -4652), (60, -4625), (330, -4610), (600, -4650), (790, -4740), (860, -4850), (760, -4985), (560, -5085), (340, -5135), (120, -5128), (45, -5116), (-10, -5104), (-34, -5090)], float)
 
 def lake_sdf(x, z):
@@ -120,9 +156,9 @@ def lake_sdf(x, z):
 def build():
     xs = np.arange(X0, X1 + 1, G); zs = np.arange(Z0, Z1 + 1, G); x, z = np.meshgrid(xs, zs)
     d, _ = TREE.query(np.column_stack((x.ravel(), z.ravel())), workers=-1); d = d.reshape(x.shape); _ = _.reshape(x.shape)
-    ty = np.interp(zs, PZ, PY); ty = np.where(zs > PZ[-1], PY[-1] - .75 * (zs - PZ[-1]), ty)
+    mz = np.maximum.accumulate(PZ) + np.arange(len(PZ)) * 1e-7; ty = np.interp(zs, mz, PY); ty = np.where(zs > PZ[-1], PY[-1] - .75 * (zs - PZ[-1]), ty)
     ty = np.where(zs < PZ[0], PY[0] - .055 * (PZ[0] - zs), ty)
-    cx = gaussian_filter1d(np.interp(zs, PZ, PX), 45)
+    cx = gaussian_filter1d(np.interp(zs, mz, PX), 45)
     w1 = fbm(x, z, 1500, 3, 11) * 420; w2 = fbm(x, z, 1500, 3, 23) * 420
     far = sstep(150, 900, d)
     wx, wz = x + w1 * far, z + w2 * far
@@ -175,8 +211,7 @@ def natural(x, z):
     return map_coordinates(FIELD, c, order=1, mode='nearest').reshape(np.shape(x)).astype(float)
 
 def nearest(x, z):
-    d, i = TREE.query(np.column_stack((np.ravel(x), np.ravel(z))), workers=-1)
-    return d.reshape(np.shape(x)), i.reshape(np.shape(x))
+    r = road(x, z); return r[0], np.clip(np.round(r[1] / 2.5).astype(int), 0, len(S) - 1)
 
 def span(s):
     w = np.zeros(np.shape(s))
@@ -189,28 +224,28 @@ def lateral(s, up, fwd=0., y=0.):
     i = int(round(s / 2.5)); r = np.array([FZ[i], 0, -FX[i]]); f = np.array([FX[i], 0, FZ[i]]); sg = -1. if FX[i] > 0 else 1.
     return np.array([PX[i], PY[i] + y, PZ[i]]) + r * sg * up + f * fwd
 LOOKOUT = np.array([-25., 3200.05, 5073.])          # the deck at the summit from which the lake is seen
-PADS = [(*lateral(15000, 11.8), 6.6), (*lateral(18000, 11.4), 6.2), (*lateral(3102, 6.2), 3.9), (*lateral(6000, -9.8), 5.6), (*lateral(9000, -10.5), 6.2)]   # dome, radio hut, bridge hut
+PADS = [(*lateral(15000, 11.8), 6.6), (*lateral(18000, 11.4), 6.2), (*lateral(3108, 7.4), 3.9), (*lateral(6000, -9.8), 5.6), (*lateral(9000, -10.5), 6.2)]   # dome, radio hut, bridge hut
 
 def height(x, z, rough=True):
-    x = np.asarray(x, float); z = np.asarray(z, float); d, i = nearest(x, z); s = S[i]; w = HW[i]
+    x = np.asarray(x, float); z = np.asarray(z, float); d, s, side, w, py, bank, lev = road(x, z)
     h = natural(x, z)
     if rough:
-        a = np.interp(PY[i], [-3200, -2700, -1500, 500, 1500], [.35, .6, 1.2, 1.4, .5])
+        a = np.interp(py, [-3200, -2700, -1500, 500, 1500], [.35, .6, 1.2, 1.4, .5])
         h = h + (fbm(x, z, 17, 4, 201, .55) * 2.1 + (fbm(x, z, 46, 3, 211, .5, True) - .5) * 3.4) * a * sstep(1.2, 11, d - w)
-    side = (x - PX[i]) * FZ[i] - (z - PZ[i]) * FX[i]
     # overhanging cliff at the falls (uphill = right of the trail, heading west)
-    m = np.exp(-((s - 2990) / 34.) ** 4) * (side > 0); cliff = PY[i] + 1 + 34 * sstep(.8, 5.5, d - w); h = np.where(m > .02, h * (1 - m) + np.maximum(h, cliff) * m, h)
+    m = np.exp(-((s - 2990) / 34.) ** 4) * (side > 0); cliff = py + 1 + 34 * sstep(.8, 5.5, d - w); h = np.where(m > .02, h * (1 - m) + np.maximum(h, cliff) * m, h)
     m = np.exp(-((s - 2992) / 40.) ** 4) * (side < 0) * sstep(1.2, 7, d - w); h = h - 26 * m * (1 - sstep(30, 60, d))
-    rv = np.exp(-((s - 3061) / 25.) ** 4) * (d < 150) * (1 - sstep(60, 150, d)); h = h * (1 - rv) + np.minimum(h, PY[i] - 19 + np.abs(s - 3061) * .28 - .28 * side * -1) * rv
+    rv = np.exp(-((s - 3061) / 25.) ** 4) * (d < 150) * (1 - sstep(60, 150, d)); h = h * (1 - rv) + np.minimum(h, py - 19 + np.abs(s - 3061) * .28 - .28 * side * -1) * rv
     b = (1 - span(s)) * (1 - sstep(.7, 15, d - w))
-    g = PY[i] - .09 - .22 * sstep(0, 1.2, d - w)
+    u = d - w; g = py - bank * np.clip(side, -w - 1.5, w + 1.5) - .10 - .22 * sstep(0, 1.2, u); k = sstep(1.5, 7, u); g = g * (1 - k) + (lev - .32) * k
+    g = g + (.34 * np.exp(-((u - 1.5) / .55) ** 2) * sstep(-.1, .25, fbm(x, z, 13, 2, 231)) - .20 * np.exp(-((u - .75) / .35) ** 2)) * (rough is True)      # bank and ditch
     out = h * (1 - b) + g * b
-    for px, py, pz, pr in PADS:
-        q = np.hypot(x - px, z - pz); k = (1 - sstep(pr, pr + 9, q)) * (d - w > .05); out = out * (1 - k) + (py - .12) * k
+    for px, pyy, pz, pr in PADS:
+        q = np.hypot(x - px, z - pz); k = (1 - sstep(pr, pr + 9, q)) * (d - w > .05); out = out * (1 - k) + (pyy - .12) * k
     # the snow shoulder in front of the summit lookout stays below the line from the eye to the lake
     t = LOOKOUT[2] - 1.6 - z; k = sstep(.8, 4, d - w) * (t > .5) * (t < 260); out = np.where(k > 0, out * (1 - k) + np.minimum(out, 3200.6 - .668 * t + np.clip(np.abs(x - LOOKOUT[0] - .012 * t) - 6 - .12 * t, 0, None) * .9) * k, out)
     # keep ground below bridge decks
-    sp = span(s); sp = sp * (1 - sstep(4, 12, d - w)); return np.where(sp > .02, np.minimum(out, PY[i] - 1.6 * sp - .05), out)
+    sp = span(s); sp = sp * (1 - sstep(4, 12, d - w)); return np.where(sp > .02, np.minimum(out, py - 1.6 * sp - .05), out)
 
 if __name__ == '__main__':
     import time; t = time.time(); FIELD = build(); print('field', FIELD.shape, round(time.time() - t, 1), 's')

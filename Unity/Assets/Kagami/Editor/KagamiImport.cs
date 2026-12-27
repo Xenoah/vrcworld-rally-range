@@ -14,12 +14,12 @@ public class KagamiImport : AssetPostprocessor
 
     static void Set(TextureImporter t)
     {
-        string n = Path.GetFileNameWithoutExtension(t.assetPath); bool cut = n == "leaf" || n == "trees", once = cut || n == "signs" || n.StartsWith("macro");
+        string n = Path.GetFileNameWithoutExtension(t.assetPath); bool cut = n == "leaf" || n == "trees", once = cut || n == "signs" || n == "rally" || n.StartsWith("macro");
         t.textureType = TextureImporterType.Default; t.textureShape = TextureImporterShape.Texture2D; t.npotScale = TextureImporterNPOTScale.None;
         t.sRGBTexture = !(Ends(n, "_n") || n == "detail" || n == "cloud" || n == "ice" || n == "fall");
         t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.mipmapEnabled = true; t.streamingMipmaps = true;
         t.mipMapsPreserveCoverage = cut; t.alphaTestReferenceValue = .4f;
-        t.wrapMode = once ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; t.filterMode = FilterMode.Trilinear; t.anisoLevel = n == "signs" || n.StartsWith("deck") || n == "gravel" || n == "snowpath" ? 12 : 6;
+        t.wrapMode = once ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; t.filterMode = FilterMode.Trilinear; t.anisoLevel = n == "signs" || n == "rally" || n.StartsWith("deck") || n == "gravel" || n == "snowpath" ? 12 : 6;
         t.maxTextureSize = 4096; t.textureCompression = TextureImporterCompression.CompressedHQ;
     }
 

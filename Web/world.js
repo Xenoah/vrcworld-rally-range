@@ -74,7 +74,7 @@ const DEPTHF = `precision highp float; in vec2 vu; out vec4 o; uniform sampler2D
   if (texture(_Main, vu).a < KCUT) discard;
 #endif
 }`;
-const KIND = 'std terrain massif far leaf sign glow halo flame star beam lake stream fall mist cloud ice core band mirror glass sky snow bird'.split(' ');
+const KIND = 'std terrain massif far leaf sign glow halo flame star beam lake stream fall mist cloud ice core band mirror glass sky snow bird dust'.split(' ');
 
 export async function load(progress) {
   const get = async (u, w) => { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); const rd = r.body.getReader(), out = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; out.push(value); n += value.length; progress?.(w, n); } return new Blob(out); };
@@ -94,7 +94,14 @@ export const meshData = m => { const g = geometry(m); return { pos: g.attributes
 
 export function textures(list, base, aniso, progress) {
   const L = new T.TextureLoader(), out = {}; let k = 0;
-  return Promise.all(Object.entries(list).map(([n, f]) => new Promise((ok, no) => L.load(base + f, t => { t.wrapS = t.wrapT = /macro|signs|trees|leaf/.test(n) ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = aniso; t.colorSpace = /_n$|detail|cloud|ice$|fall|canvas_|water/.test(n) ? T.NoColorSpace : T.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; out[n] = t; progress?.('tex', ++k); ok(); }, undefined, no)))).then(() => out);
+  return Promise.all(Object.entries(list).map(([n, f]) => new Promise((ok, no) => L.load(base + f, t => { t.wrapS = t.wrapT = /macro|signs|rally|trees|leaf/.test(n) ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = aniso; t.colorSpace = /_n$|detail|cloud|ice$|fall|canvas_|water/.test(n) ? T.NoColorSpace : T.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; out[n] = t; progress?.('tex', ++k); ok(); }, undefined, no)))).then(() => out);
+}
+/** a drawing on the front of a node: w by h metres. Returns the function that draws it again. */
+export function poster(nodes, w, h, paint) {
+  const c = document.createElement('canvas'); c.width = Math.round(w * 400); c.height = Math.round(h * 400); const t = new T.CanvasTexture(c), like = W.tex.signs; t.colorSpace = like.colorSpace; t.flipY = like.flipY; t.anisotropy = like.anisotropy;
+  const s = material('sign'), m = new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: s.vertexShader, fragmentShader: s.fragmentShader, uniforms: { ...s.uniforms, _Main: { value: t } }, side: s.side }), g = new T.BufferGeometry(), x = w / 2, y = h / 2, v = like.flipY ? 1 : 0, f = (a, n, k) => new T.BufferAttribute(new a(n), k);
+  g.setAttribute('position', f(Float32Array, [-x, -y, 0, -x, y, 0, x, y, 0, x, -y, 0], 3)); g.setAttribute('normal', f(Float32Array, [0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3)); g.setAttribute('uv', f(Float32Array, [0, 1 - v, 0, v, 1, v, 1, 1 - v], 2)); g.setAttribute('kcol', new T.BufferAttribute(new Uint8Array(16).fill(255), 4, true)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  for (const n of nodes) { const o = new T.Mesh(g, m); o.position.z = -.012; W.nodes.get(n).add(o); o.updateWorldMatrix(true, false); } return () => { paint(c.getContext('2d'), c.width, c.height); t.needsUpdate = true; };
 }
 export function material(name, local, inst) {
   const key = name + (local ? '@' : '') + (inst ? '#' : ''); if (W.mats[key]) return W.mats[key]; const d = W.head.mats[name]; if (!d) throw Error('material ' + name); const def = [`#define KIND ${d.wind === 2 ? 100 : KIND.indexOf(d.kind)}`]; const U = W.uni;
@@ -133,14 +140,14 @@ const REC = 36; function record(o, k, m) {   // -> affine matrix, column major
 function instances() {
   const h = W.head, off = W.base, big = new Uint8Array(W.buf, off).slice(); W.rf = new Float32Array(big.buffer); W.ri = new Int16Array(big.buffer); W.rb = big; const near = h.inst[0], far = h.inst[1]; W.near = near; near.chunks.forEach(c => { let x = 0, y = 0, z = 0; for (let k = 0; k < c.count; k++) { const i = (near.at + (c.first + k) * REC) / 4; x += W.rf[i]; y += W.rf[i + 1]; z += W.rf[i + 2]; } c.c = new T.Vector3(x / c.count, y / c.count, z / c.count); });
   const make = (name, max) => { const parts = W.G('lib/' + name).map(s => { const g = new T.BufferGeometry(); for (const k in s.g.attributes) g.setAttribute(k, s.g.attributes[k]); g.setIndex(s.g.index); const m = new T.InstancedMesh(g, material(s.mat, false, true), max); m.frustumCulled = false; m.count = 0; W.scene.add(m); return m; }); const a = new Float32Array(max * 16), t = new Float32Array(max * 4), ia = new T.InstancedBufferAttribute(a, 16), it = new T.InstancedBufferAttribute(t, 4); for (const p of parts) { p.instanceMatrix = ia; p.geometry.setAttribute('inst', it); if (!/card|grass/.test(name)) W.casters.push(p); } return { name, parts, a, t, ia, it, n: 0, max }; };
-  W.kit = h.protos.map(p => make(p, p.startsWith('card') ? 26000 : p.startsWith('grass') ? 7000 : p.startsWith('rail') ? 900 : 1600));
+  W.kit = h.protos.map(p => make(p, p.startsWith('card') ? 26000 : p.startsWith('grass') ? 7000 : /^(rail|bar|arrow|bale|tyres|cone)/.test(p) ? 900 : 1600));
   // forest beyond the trail and the trail's own trees seen from afar: static cards
   for (let k = 0; k < far.count; k++) { const p = W.kit[W.rb[far.at + k * REC + 32]]; if (p.n < p.max) record(far.at, k, p); } W.kit.forEach(p => { p.base = p.n; });
 }
-const R = { tree: 95, card: 1500, grass: 58, rock: 210, bush: 120, rail: 260, post: 420, pennant: 420 };
+const R = { tree: 95, card: 1500, grass: 58, rock: 210, bush: 120, rail: 260, post: 420, stage: 420 };
 export function plant(c, q = 1) {
   const h = W.head, near = W.near; W.kit.forEach(p => { p.n = p.base; }); const K = near.chunks; const lod = {};
-  for (const ch of K) { const d = ch.c.distanceTo(c); if (d > 1560) continue; for (let k = 0; k < ch.count; k++) { const o = near.at + (ch.first + k) * REC, id = W.rb[o + 32], nm = h.protos[id], i = o / 4, dd = Math.hypot(W.rf[i] - c.x, W.rf[i + 1] - c.y, W.rf[i + 2] - c.z); const g = nm.slice(0, 4); let r = g === 'gras' ? R.grass * q : g === 'rock' ? R.rock : g === 'bush' ? R.bush * q : g === 'rail' ? R.rail : g === 'post' || g === 'penn' ? R.post : R.tree * q;
+  for (const ch of K) { const d = ch.c.distanceTo(c); if (d > 1560) continue; for (let k = 0; k < ch.count; k++) { const o = near.at + (ch.first + k) * REC, id = W.rb[o + 32], nm = h.protos[id], i = o / 4, dd = Math.hypot(W.rf[i] - c.x, W.rf[i + 1] - c.y, W.rf[i + 2] - c.z); const g = nm.slice(0, 4); let r = g === 'gras' ? R.grass * q : g === 'rock' ? R.rock : g === 'bush' ? R.bush * q : g === 'rail' ? R.rail : g === 'post' || g === 'penn' ? R.post : /^(bar_|arro|bale|tyre|cone)/.test(g) ? R.stage : R.tree * q;
       if (dd < r) { const p = W.kit[id]; if (p.n < p.max) record(near.at, ch.first + k, p); } else if (r === R.tree * q && dd < R.card) { const p = W.kit[lod[nm] ??= h.protos.indexOf('card_' + nm)]; if (p.n < p.max) record(near.at, ch.first + k, p); } } }
   for (const p of W.kit) { p.ia.needsUpdate = p.it.needsUpdate = true; for (const m of p.parts) { m.count = p.n; m.visible = p.n > 0; } }
 }

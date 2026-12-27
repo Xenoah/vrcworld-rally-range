@@ -4,7 +4,7 @@ using UdonSharp;
 using VRC.SDKBase;
 using VRC.SDK3.Persistence;
 
-// The climber's own log. It remembers the highest station, never a position,
+// The visitor's own log. It remembers the highest station, never a position,
 // and never moves anybody on entry: every visit begins at the lake.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class KagamiLog : UdonSharpBehaviour
@@ -16,6 +16,7 @@ public class KagamiLog : UdonSharpBehaviour
     public AudioClip chime;
     [NonSerialized] public int current;
     [NonSerialized] public int unlocked;
+    [NonSerialized] public bool riding;    // in a car: the car looks after its crew
     private bool ready;
     private float groundedY;
     private bool hasGround;
@@ -60,6 +61,14 @@ public class KagamiLog : UdonSharpBehaviour
         }
     }
 
+    // called while riding: a car may begin anywhere, so a fall later on leads back to the station that was passed last
+    public void Pass(int index)
+    {
+        if (index < 0 || index >= stations.Length) return;
+        current = index;
+        Reach(index);
+    }
+
     // called by the button of the resume terminal
     public void Resume()
     {
@@ -91,7 +100,8 @@ public class KagamiLog : UdonSharpBehaviour
         if (Utilities.IsValid(p))
         {
             float y = p.GetPosition().y;
-            if (p.IsPlayerGrounded()) { groundedY = y; hasGround = true; }
+            if (riding) hasGround = false;
+            else if (p.IsPlayerGrounded()) { groundedY = y; hasGround = true; }
             else if (hasGround && y < groundedY - 6f) ReturnToStation();
         }
         SendCustomEventDelayedSeconds(nameof(CheckFooting), .2f);

@@ -2,7 +2,7 @@
 import hashlib, shutil, sys
 from common import *
 import materials
-QUEUE = dict(cloudsea=1, lake=2, stream=3, fall=4, window=5, mist=6, steam=6, core=7, band=8, beam=9, halo=10, flame=11, star=11, ghost=11, signlit=11, snowfall=12)
+QUEUE = dict(cloudsea=1, lake=2, stream=3, fall=4, window=5, mist=6, steam=6, core=7, band=8, beam=9, halo=10, flame=11, star=11, ghost=11, signlit=11, snowfall=12, dust=7)
 NOCAST = ('massif', 'far', 'glow', 'lake')
 def group(name):
     """name of the shader and its defines; materials that differ only in numbers share one shader"""

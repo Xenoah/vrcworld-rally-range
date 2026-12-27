@@ -33,13 +33,11 @@ def ground():
     s = n01(spec(N, 2.6, 21, 3, 90, .5, 1.7)) * .75 + n01(spec(N, .6, 22, 60)) * .1; snow = level(s * .22, .5) + (np.random.default_rng(5).random((N, N)) > .9985) * .3; sn = normal(gf(s, 1.5) + soil * .16, 2.6)
     save('detail', np.dstack((rock, soil, snow))); save('detail_n', np.dstack((rn[..., :2], sn[..., :2])))
     # path surfaces: gravel and trodden snow
-    d3, i3 = cells(512, 1500, 31); c = np.random.default_rng(32).random(1500)[i3[..., 0]]; st = np.clip((d3[..., 1] - d3[..., 0]) * 40, 0, 1); gh = np.sqrt(np.clip(1 - (d3[..., 0] * 48) ** 2, 0, 1)) * st
-    save('gravel', mix(hexc('4d463d'), hexc('a59b8b'), np.clip(.25 + gh * .5 + (c - .5) * .5, 0, 1)) * (.75 + .25 * n01(spec(512, 2, 33)))[..., None]); save('gravel_n', normal(gf(gh, .7), 2.4))
-    w = np.zeros((512, 512)); r = np.random.default_rng(41); yy, xx = np.mgrid[:512, :512]
-    for _ in range(150):
-        cx, cy, a = r.random() * 512, r.random() * 512, r.normal(0, .35); dx = (xx - cx + 256) % 512 - 256; dy = (yy - cy + 256) % 512 - 256
-        u = dx * math.cos(a) + dy * math.sin(a); v = -dx * math.sin(a) + dy * math.cos(a); q = np.hypot(u / 13, (v + 0) / 30); w = np.minimum(w, -.9 * np.clip(1.3 - q, 0, .5) + .25 * np.exp(-((q - 1.25) / .16) ** 2))
-    sh = w + n01(spec(512, 2, 42)) * .5; save('snowpath', mix(hexc('9fb4c6'), hexc('f4f7fa'), np.clip(.55 + sh * .6, 0, 1))); save('snowpath_n', normal(gf(sh, 1.2), 3))
+    d3, i3 = cells(1024, 5200, 31); c = np.random.default_rng(32).random(5200)[i3[..., 0]]; big = np.clip((c - .62) * 5, 0, 1); st = np.clip((d3[..., 1] - d3[..., 0]) * 60, 0, 1); gh = np.sqrt(np.clip(1 - (d3[..., 0] * 88) ** 2, 0, 1)) * st * big; fine = n01(spec(1024, .5, 34, 40)); soft_ = n01(spec(1024, 1.9, 33, 2))
+    save('gravel', mix(mix(hexc('6a5a47'), hexc('9c876a'), np.clip(.5 + soft_ * .55 + fine * .30, 0, 1)), mix(hexc('7a6f61'), hexc('c4b8a4'), c), np.clip(gh * 1.5, 0, 1) * .85)); save('gravel_n', normal(gf(gh * .8 + fine * .10 + soft_ * .25, .7), 2.2))
+    # snow that cars have packed: long streaks, a herringbone of studs, blue ice where it is worn
+    yy, xx = np.mgrid[:1024, :1024] / 1024; lon = n01(gf(np.random.default_rng(41).normal(size=(1024, 1024)), (60, 1.6), mode='wrap')); wear = n01(spec(1024, 2.2, 42, 2)); q = (np.abs((xx * 8) % 1 - .5) * 2.2 + yy * 48) % 1; tread = np.clip(np.minimum(q, 1 - q) * 6 - .9, 0, 1) * np.clip(np.sin(xx * 2 * np.pi * 4 + 1) * 3, 0, 1) * np.clip(.5 + n01(spec(1024, 2., 43, 2)) * 1.6, 0, 1)
+    sh = lon * .32 + wear * .30 - tread * .30 + n01(spec(1024, .6, 44, 30)) * .10; save('snowpath', mix(hexc('a3bacd'), hexc('f6f9fb'), np.clip(.66 + sh * .62, 0, 1))); save('snowpath_n', normal(gf(sh, .9), 2.6))
 
 def grain(n, seed, sx=.06, freq=26):
     a = spec(n, 2.1, seed, 1, 1e9, 1, 9) * .6; y, x = np.mgrid[:n, :n] / n; ring = np.sin((x * freq + a * .55) * 2 * np.pi) * .5 + .5

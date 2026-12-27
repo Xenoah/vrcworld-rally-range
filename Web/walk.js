@@ -27,3 +27,13 @@ function closest(px, py, pz, k) {   // closest point on a triangle (Ericson)
   const cpx = px - cx, cpy = py - cy, cpz = pz - cz, d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz; if (d6 >= 0 && d5 <= d6) return [cx, cy, cz]; const vb = d5 * d2 - d1 * d6; if (vb <= 0 && d2 >= 0 && d6 <= 0) { const w = d2 / (d2 - d6); return [ax + acx * w, ay + acy * w, az + acz * w]; }
   const va = d3 * d6 - d5 * d4; if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / (d4 - d3 + d5 - d6); return [bx + (cx - bx) * w, by + (cy - by) * w, bz + (cz - bz) * w]; } const dn = 1 / (va + vb + vc), v = vb * dn, w = vc * dn; return [ax + abx * v + acx * w, ay + aby * v + acy * w, az + abz * v + acz * w];
 }
+/** nearest front face along a short ray: { d, x, y, z (normal), mat } or null. Same rule as Physics.Raycast on mesh colliders */
+const hitR = { d: 0, x: 0, y: 0, z: 0, mat: '' };
+export function ray(ox, oy, oz, dx, dy, dz, len) {
+  let best = len, found = -1; const x0 = Math.floor(Math.min(ox, ox + dx * len) / C), x1 = Math.floor(Math.max(ox, ox + dx * len) / C), z0 = Math.floor(Math.min(oz, oz + dz * len) / C), z1 = Math.floor(Math.max(oz, oz + dz * len) / C);
+  for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) { const g = grid.get((cx + 2048) * 4096 + cz + 2048); if (!g) continue;
+    for (let q = 0; q < g.length; q++) { const k = g[q], ax = tri[k], ay = tri[k + 1], az = tri[k + 2], e1x = tri[k + 3] - ax, e1y = tri[k + 4] - ay, e1z = tri[k + 5] - az, e2x = tri[k + 6] - ax, e2y = tri[k + 7] - ay, e2z = tri[k + 8] - az;
+      const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz; if (det < 1e-9) continue;
+      const tx = ox - ax, ty = oy - ay, tz = oz - az, u = tx * px + ty * py + tz * pz; if (u < 0 || u > det) continue; const rx = ty * e1z - tz * e1y, ry = tz * e1x - tx * e1z, rz = tx * e1y - ty * e1x, v = dx * rx + dy * ry + dz * rz; if (v < 0 || u + v > det) continue; const t = (e2x * rx + e2y * ry + e2z * rz) / det; if (t >= 0 && t < best) { best = t; found = k; } } }
+  if (found < 0) return null; const k = found, ax = tri[k], ay = tri[k + 1], az = tri[k + 2], bx = tri[k + 3] - ax, by = tri[k + 4] - ay, bz = tri[k + 5] - az, cx = tri[k + 6] - ax, cy = tri[k + 7] - ay, cz = tri[k + 8] - az; let nx = by * cz - bz * cy, ny = bz * cx - bx * cz, nz = bx * cy - by * cx; const l = Math.hypot(nx, ny, nz); hitR.d = best; hitR.x = nx / l; hitR.y = ny / l; hitR.z = nz / l; hitR.mat = kind[k / 9]; return hitR;
+}

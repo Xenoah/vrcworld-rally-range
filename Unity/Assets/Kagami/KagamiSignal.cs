@@ -71,6 +71,13 @@ public class KagamiSignal : UdonSharpBehaviour
         SendCustomEventDelayedSeconds(nameof(Insist), 2f);
     }
 
+    // a car has reached the summit on the clock: the mountain answers by itself
+    public void Celebrate()
+    {
+        if (Locked()) return;
+        SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(Transmit));
+    }
+
     private bool Locked()
     {
         float d = Since(sent);
