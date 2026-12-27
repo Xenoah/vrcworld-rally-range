@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>鏡岳自然技術公園</title>
+<meta name="claude:search" content="ブラウザで歩ける架空の高山公園、鏡岳自然技術公園（KAGAMI 8849）の下見用プレビュー。湖畔のキャンプから標高8,849 mの山頂まで24 kmの登山道を一人称で歩き、水車、風向計、雲、氷床コア、天体観測、無線、測量の展示を操作し、信号鏡で麓へ光を返す。朝焼けの湖と雪山の3D。VRChatワールドの確認用ウォークスルー。walking simulator, mountain trail, WebGL.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--lake:#0f3438;--ink:#f6f2e8;--soft:#cfe0df;--brass:#e4b15d;--flag:#ea622c;--mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--lake);color:var(--ink);font:16px/1.6 var(--sans)}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:0}
+button{font:inherit;color:inherit;border:0;border-radius:6px;min-height:44px;padding:0 16px;background:#17474c;cursor:pointer}button:hover{background:#1f585e}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+#start{position:fixed;inset:0;display:grid;align-content:end;background:linear-gradient(to top,#0b272bf2 0,#0b272bb8 34%,#0b272b00 72%),url(start.webp) center 38%/cover;overflow:auto}
+#start>div{width:min(1120px,100%);margin:0 auto;padding:32px 24px 36px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:end}
+h1{font:700 clamp(34px,5.4vw,58px)/1.12 var(--mincho);margin:0 0 12px;text-wrap:balance}#start p{margin:0;max-width:34em;color:var(--soft)}
+#start dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:15px}#start dt{color:var(--brass)}#start dd{margin:0}
+.cta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:56px}#enter{display:flex;flex-wrap:wrap;gap:12px}#go{background:var(--flag);color:#1b0d05;font-weight:700;font-size:18px;min-height:56px;padding:0 30px}#go:hover{background:#ff7a42}#gos{min-height:56px;background:#17474c}
+#load{flex:1 1 280px;max-width:520px}#load div,#bar{height:4px;background:#ffffff38;border-radius:2px;overflow:hidden}#load i,#bar i{display:block;height:100%;width:0;background:var(--brass)}#load span{display:block;margin-top:8px;font-size:14px;color:var(--soft)}
+#fail{max-width:46em}#fail code{display:block;font-size:13px;color:var(--brass);overflow-wrap:anywhere}
+#ui{pointer-events:none;position:fixed;inset:0}#ui>*{pointer-events:auto}
+#hud{position:absolute;left:16px;bottom:14px;width:232px;padding:12px 14px;border-radius:8px;background:#0d3034c4;pointer-events:none!important}#hud b{font:700 40px/1 var(--mincho);font-variant-numeric:tabular-nums}#hud small{font-size:15px}#hud p{margin:4px 0 0;font-size:14px;line-height:1.45}#bar{margin-top:8px;box-shadow:0 0 6px #04181a80}
+#top{position:absolute;right:16px;top:14px;display:flex;flex-wrap:wrap;justify-content:end;gap:8px}#top button{background:#0d3034d9;font-size:14px;padding:0 14px}#top button:hover{background:#17474c}#auto[aria-pressed=true]{background:var(--brass)!important;color:#1d1405}
+#toast{position:absolute;left:20px;top:16px;opacity:0;transition:opacity .5s;pointer-events:none!important;text-shadow:0 1px 3px #04181acc,0 0 14px #04181a99}#toast.on{opacity:1}#toast b{display:block;font:700 22px/1.3 var(--mincho)}#toast span{font-size:15px}
+#panel{position:absolute;left:264px;right:16px;bottom:14px;width:fit-content;max-width:900px;max-height:50vh;overflow:auto;margin-left:auto;background:#0d3034e6;border-radius:8px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}#panel h2{margin:0!important;font-size:18px!important}.rows{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#panel p{flex-basis:100%}#panel h2,.sheet h2{font:700 20px/1.3 var(--mincho);margin:0 0 8px}#panel p{margin:0;font-size:14px;min-height:1.6em}
+.row{display:flex;align-items:center;gap:8px}.row span{font-size:15px}.row output{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}.row button{background:var(--brass);color:#1d1405;font-weight:700;min-width:44px;padding:0 12px}.row button:hover,.act:hover{background:#f3c67a}.act{background:var(--brass);color:#1d1405;font-weight:700}
+.sheet{position:absolute;right:16px;top:70px;width:min(400px,calc(100% - 32px));max-height:calc(100% - 90px);overflow:auto;background:#0d3034f5;border-radius:8px;padding:16px}.sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px}.sheet header h2{margin:0}.sheet>p{margin:4px 0 12px;font-size:14px;color:var(--soft)}
+ol{list-style:none;margin:0;padding:0}#places li button{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;padding:0 10px;font-size:15px}#places li button:hover{background:#17474c}#places li b{font-weight:500}#places .main b{font-weight:700;color:var(--brass)}#places span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft)}
+fieldset{border:0;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}legend{font-size:14px;color:var(--soft);margin-bottom:4px;padding:0}label{position:relative}label input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}label span{display:grid;place-items:center;min-height:44px;padding:0 14px;background:#17474c;border-radius:6px;font-size:14px}label input:checked+span{background:var(--brass);color:#1d1405;font-weight:700}label input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+#stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid #ffffff80;pointer-events:none}#stick i{position:absolute;inset:32px;border-radius:50%;background:#ffffff80}
+@media(max-width:760px){#start>div{grid-template-columns:minmax(0,1fr);padding:24px 18px 26px}#hud{left:10px;bottom:10px;width:190px;padding:8px 12px}#hud b{font-size:30px}#hud p{font-size:13px}#panel{left:10px;right:10px;bottom:10px;width:auto}#toast{top:70px;left:14px}#top{left:10px;right:10px}#top button{padding:0 10px}body:has(#panel:not([hidden])) #hud{display:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="鏡岳の登山道。矢印キーで歩き、ドラッグで見回す"></canvas>
+<div id="ui" hidden>
+  <div id="hud"><b id="alt">2,449</b><small> m</small><p><span id="where"></span><br><span id="km">0.00</span> km、山頂まで <span id="left">24.00</span> km</p><div id="bar"><i></i></div></div>
+  <div id="toast" role="status"></div>
+  <nav id="top" aria-label="メニュー"><button id="auto" aria-pressed="false">道なりに歩く</button><button id="b-places" aria-expanded="false">地点へ移る</button><button id="b-set" aria-expanded="false">設定</button><button id="b-snd">音を出す</button></nav>
+  <section id="panel" hidden></section>
+  <section id="places" class="sheet" hidden><header><h2>地点へ移る</h2><button class="close">閉じる</button></header><p>下見用の移動です。VRChat 版では、歩いて着いた地点だけ再開できます。</p><ol></ol></section>
+  <section id="settings" class="sheet" hidden><header><h2>設定</h2><button class="close">閉じる</button></header>
+    <fieldset id="o-speed"><legend>歩く速さ（Shift で2倍）</legend></fieldset><fieldset id="o-snow"><legend>吹雪</legend></fieldset><fieldset id="o-amb"><legend>環境音</legend></fieldset><fieldset id="o-far"><legend>遠景と植生</legend></fieldset><fieldset id="o-res"><legend>画面の細かさ</legend></fieldset></section>
+</div>
+<div id="stick" hidden><i></i></div>
+<main id="start"><div>
+  <section><h1>鏡岳自然技術公園</h1><p>湖畔から標高 8,849 m の山頂まで、24 km の登山道。途中の九つの展示を動かし、頂上から麓へ光を返します。</p></section>
+  <dl><dt>歩く</dt><dd>W A S D か矢印キー。スマートフォンは画面左下をなぞる</dd><dt>見回す</dt><dd>画面をドラッグ</dd><dt>触る</dt><dd>真鍮のつまみを押す。近づくと操作盤も出ます</dd></dl>
+  <div class="cta"><div id="load"><div><i></i></div><span>読み込みを始めています</span></div><div id="enter" hidden><button id="go">湖畔から歩く</button><button id="gos">音なしで歩く</button></div><p id="fail" hidden>3D 表示を始められませんでした。WebGL 2 に対応したブラウザで、もう一度開いてください。</p></div>
+</div></main>
+<script type="module" src="./app.js"></script>
+</body></html>

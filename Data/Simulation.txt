@@ -1,0 +1,118 @@
+KAGAMI 8849    |    simulation
+
+What ran: the shipped C# scripts, translated to Udon by the official UdonSharp compiler (VRChat Worlds SDK 3.10.7), in the SDK's
+own Udon VM, on the scene made by Tools > Kagami > ワールドを組み立てる. No errors, no warnings.
+
+What was replaced: the Unity engine itself and VRChat's network. Both were stand-ins written for this check: positions, clocks,
+ownership, late joiners, PlayerData and a delay of 0.08 s. Unity's physics, the picture and real connections were not part of it.
+
+Scene: 2,274 objects, 1,957 renderers, 1,231 LOD groups, 177 mesh colliders, 96 Udon scripts, 61 materials,
+4,523,017 triangles stored (LOD groups draw a part of them).
+Shaders: 476 of 476 variants compile with Microsoft's HLSL compiler (Direct3D 11, shader model 5).
+
+== visit
+  ok    first visit starts at the lake and stays ((10.67, -3199.92, -5090.02))
+  ok    log is empty
+  ok    resume does nothing without a record
+  ok    CP04 is recorded
+  ok    nobody was moved on the way
+  ok    second visit starts at the lake too
+  ok    the record is back
+  ok    terminal shows CP04
+  ok    button leads to CP04 (0.1 m from the trail point)
+  ok    no errors or warnings in the log (1.8 s, 2554 frames)
+== back
+  ok    CP05 reached
+  ok    back at CP04
+  ok    fall ends at CP04 after 7.5 m
+  ok    CP05 stays the highest
+  ok    stations cannot be skipped
+  ok    respawn leads to the lake and stays there
+  ok    a jump is not a fall
+  ok    no errors or warnings in the log (1.3 s, 3561 frames)
+== both
+  ok    two presses, one signal
+  ok    a: lamps from the summit to the lake at 0.0 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    b: lamps from the summit to the lake at 0.1 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    late visitor sees only lamps that are still lit or still to come: 5@6.3 6@6.3 7@6.3 8@6.4
+  ok    and they go out again
+  ok    third visitor can send afterwards
+  ok    no errors or warnings in the log (2.6 s, 1087 frames)
+== owner1
+  ok    owner is a
+  (owner leaves before the press reaches him)
+  ok    the signal runs once
+  ok    started 2.0 s after the press
+  ok    b: lamps from the summit to the lake at 0.0 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    c: lamps from the summit to the lake at 0.1 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    no lamp stays on
+  ok    both agree on a new owner
+  ok    next signal works
+  ok    b: lamps from the summit to the lake at 0.0 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    no errors or warnings in the log (2.9 s, 1344 frames)
+== owner2
+  ok    owner is a
+  (owner starts the signal and leaves at once)
+  ok    the signal runs once
+  ok    started 0.1 s after the press
+  ok    b: lamps from the summit to the lake at 0.1 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    c: lamps from the summit to the lake at 0.1 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    no lamp stays on
+  ok    both agree on a new owner
+  ok    next signal works
+  ok    b: lamps from the summit to the lake at 0.0 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    no errors or warnings in the log (3.0 s, 1347 frames)
+== owner3
+  ok    owner is a
+  (owner leaves while the lamps are running)
+  ok    the signal runs once
+  ok    started 0.1 s after the press
+  ok    b: lamps from the summit to the lake at 0.1 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    c: lamps from the summit to the lake at 0.1 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    no lamp stays on
+  ok    both agree on a new owner
+  ok    next signal works
+  ok    b: lamps from the summit to the lake at 0.0 0.8 1.6 2.4 3.2 4.0 4.8 5.6 6.4 s
+  ok    no errors or warnings in the log (2.7 s, 1434 frames)
+== reply
+  ok    no reply without a signal
+  ok    second press within 15 s is refused
+  ok    no reply before the light arrives
+  ok    receiver shows the signal
+  ok    automatic answer after the last lamp
+  ok    needle at the summit swings
+  ok    bell on both ends
+  ok    a person answered
+  ok    one reply for each signal
+  ok    everything is dark again after 90 s
+  ok    everything is dark again after 90 s
+  ok    no errors or warnings in the log (2.9 s, 3663 frames)
+== dials
+  ok    window         1 buttons, 2 positions, 2 different looks
+  ok    kettle         1 buttons, 2 positions, 3 different looks
+  ok    aim0.y         2 buttons, 9 positions, 9 different looks
+  ok    aim0.x         2 buttons, 9 positions, 9 different looks
+  ok    hydro.load     2 buttons, 4 positions, 8 different looks
+  ok    hydro.cover    1 buttons, 2 positions, 2 different looks
+  ok    hydro.gate     2 buttons, 4 positions, 6 different looks
+  ok    wind.arrow     2 buttons, 16 positions, 33 different looks
+  ok    cloud.base     2 buttons, 9 positions, 9 different looks
+  ok    ice.light      2 buttons, 9 positions, 9 different looks
+  ok    stars.shutter  2 buttons, 5 positions, 5 different looks
+  ok    radio.relay    2 buttons, 2 positions, 6 different looks
+  ok    range.angle    2 buttons, 13 positions, 13 different looks
+  ok    aim8.y         2 buttons, 9 positions, 9 different looks
+  ok    aim8.x         2 buttons, 9 positions, 9 different looks
+  ok    both visitors see the same  in 219 of 229 moments (the other ten: parts still easing into place)
+  ok    late visitor receives all positions
+  ok    comfort settings are personal (200 / 122)
+  ok    and come back on the next visit
+  ok    shader values are set
+  ok    walking 2 m/s, running 4 m/s
+  ok    no errors or warnings in the log (4.9 s, 12549 frames)
+== walk
+  ok    12 stations in 80 minutes with a break
+  ok    resumed at CP12
+  ok    summit after 3.43 h, moved only by the resume button; footsteps 9814, bells 20
+  ok    ten minutes of rest change nothing
+  ok    no errors or warnings in the log (7.5 s, 64828 frames)

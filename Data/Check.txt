@@ -1,0 +1,55 @@
+KAGAMI 8849    |    geometry check
+Park.bytes, as Unity reads it, compared with Route.csv and Stations.csv
+
+Nodes / meshes / triangles   731 / 605 / 1136107
+Planted copies near / far   41082 / 50328
+Trail meshes   32
+Trail triangles   19200
+Station anchors   33
+Joint pairs (bit-identical ends)   31/31
+Length   23999.999714 m
+Maximum triangle inclination   22.39591 deg
+Maximum centre deviation from CSV   0.000268 m
+
+Walker, radius 0.20 m, moved along three lanes in steps of 0.5 m against 284876 solid triangles. Smallest gap from its axis:
+  left    0.31 m   at 16242 m   (Trail/Deck_21)
+  centre   0.31 m   at 12378 m   (Trail/Deck_16)
+  right   0.30 m   at 12380 m   (Trail/Deck_16)
+
+Relay masts seen from camp, least height of the line of sight above the ground (trees not counted):
+  CP04 11.5 m   CP08 8.2 m   CP12 10.1 m   CP16 12.2 m   CP20 11.0 m   CP24 13.4 m   CP28 4.4 m
+
+CP00 - CP01    749.999755 m
+CP01 - CP02    749.999948 m
+CP02 - CP03    750.000063 m
+CP03 - CP04    749.999988 m
+CP04 - CP05    749.999976 m
+CP05 - CP06    750.000006 m
+CP06 - CP07    750.000031 m
+CP07 - CP08    749.999888 m
+CP08 - CP09    750.000101 m
+CP09 - CP10    750.000007 m
+CP10 - CP11    749.999988 m
+CP11 - CP12    750.000011 m
+CP12 - CP13    749.999997 m
+CP13 - CP14    750.000003 m
+CP14 - CP15    749.999994 m
+CP15 - CP16    749.999996 m
+CP16 - CP17    749.999994 m
+CP17 - CP18    750.000009 m
+CP18 - CP19    749.999996 m
+CP19 - CP20    749.999993 m
+CP20 - CP21    750.000001 m
+CP21 - CP22    750.000005 m
+CP22 - CP23    750.000014 m
+CP23 - CP24    749.999975 m
+CP24 - CP25    749.999978 m
+CP25 - CP26    750.000034 m
+CP26 - CP27    750.000003 m
+CP27 - CP28    749.999983 m
+CP28 - CP29    749.999940 m
+CP29 - CP30    750.000051 m
+CP30 - CP31    750.000008 m
+CP31 - CP32    749.999978 m
+
+Geometry only. No VRChat player physics, networking or frame rate claims.
