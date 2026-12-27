@@ -38,6 +38,7 @@ fieldset{border:0;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .drive #toast{top:136px}body:not(.drive) :is(#b-view,#b-reset){display:none}
 #top{max-width:calc(50% - 150px)}
 @media(max-width:760px){#top{max-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#top button{font-size:13px;padding:0 4px!important}#clock{left:10px;top:112px;min-width:0;width:168px;padding:8px 12px}#clock b{font-size:28px}#pace{left:auto;right:10px;top:112px;transform:none}#pace i{width:58px}#pace #n1{display:none}#lamps{top:264px}.drive #toast{top:216px;left:14px}#dash{left:14px;bottom:20px;width:172px;padding:8px 12px 10px}#dash b{font-size:38px}#gear{font-size:22px}#start>div{grid-template-columns:minmax(0,1fr);padding:24px 18px 26px}#hud{left:10px;bottom:10px;width:190px;padding:8px 12px}#hud b{font-size:30px}#hud p{font-size:13px}#panel{left:10px;right:10px;bottom:10px;width:auto}#toast{top:70px;left:14px}#top{left:10px;right:10px}#top button{padding:0 10px}body:has(#panel:not([hidden])) #hud{display:none}}
+.credit{font-size:13px;color:var(--soft);margin:18px 0 0}.credit a{color:var(--brass)}
 @media(max-aspect-ratio:4/5){#start{background:linear-gradient(to top,#0b272b 50%,#0b272bcc 60%,#0b272b00 74%),url(start.webp) 46% top/auto 62% no-repeat #0b272b}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
@@ -54,7 +55,7 @@ fieldset{border:0;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
   <section id="panel" hidden></section>
   <section id="stages" class="sheet" hidden><header><h2>コース</h2><button class="close">閉じる</button></header><p>スタート線で止まると、合図が始まります。</p><ol id="sl"></ol><h3>途中の地点へ移る</h3><ol id="places"></ol></section>
   <section id="settings" class="sheet" hidden><header><h2>設定</h2><button class="close">閉じる</button></header>
-    <fieldset id="o-voice"><legend>ペースノートの読み上げ</legend></fieldset><fieldset id="o-snow"><legend>吹雪</legend></fieldset><fieldset id="o-amb"><legend>環境音</legend></fieldset><fieldset id="o-far"><legend>遠景と植生</legend></fieldset><fieldset id="o-res"><legend>画面の細かさ</legend></fieldset><fieldset id="o-speed"><legend>歩く速さ（Shift で2倍）</legend></fieldset></section>
+    <fieldset id="o-voice"><legend>ペースノートの読み上げ</legend></fieldset><fieldset id="o-snow"><legend>吹雪</legend></fieldset><fieldset id="o-amb"><legend>環境音</legend></fieldset><fieldset id="o-far"><legend>遠景と植生</legend></fieldset><fieldset id="o-res"><legend>画面の細かさ</legend></fieldset><fieldset id="o-speed"><legend>歩く速さ（Shift で2倍）</legend></fieldset><p class="credit">読み上げの声は Open JTalk と HTS Voice “Mei”（名古屋工業大学、<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）で合成し、無線風に加工しました。3D 表示は three.js（MIT License）です。</p></section>
   <section id="result" role="dialog" aria-label="結果" hidden><h2></h2><output></output><p></p><dl></dl><div><button id="next"></button><button id="again">もう一度走る</button></div></section>
 </div>
 <div id="stick" hidden><i></i></div>

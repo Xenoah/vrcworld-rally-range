@@ -1,0 +1,8 @@
+The co-driver's voice (c0-c5, d30-d300, m_*, n_*, v_*)
+
+Synthesised with Open JTalk and the HTS Voice "Mei (Normal)",
+Copyright (c) 2009-2013 Nagoya Institute of Technology, Department of Computer Science,
+Creative Commons Attribution 3.0 (CC BY 3.0): https://creativecommons.org/licenses/by/3.0/
+Changed for this world: filtered and distorted to sound like an intercom.
+
+Keep this credit when you upload the world. It is also on the results boards and in the README.
